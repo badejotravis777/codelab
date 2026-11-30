@@ -26,10 +26,13 @@ public record CodeLabProperties(
         @DefaultValue Grading grading) {
 
     /**
-     * @param username the administrator's login name
-     * @param password the first password; if empty, a random one is generated and written to the log
+     * @param username      the administrator's login name
+     * @param password      the first password; if empty, a random one is generated and written to the log
+     * @param resetPassword when true, the existing admin gets a new one-time password at start-up
+     *                      (for a forgotten password; switch it off again afterwards)
      */
-    public record Admin(@DefaultValue("admin") String username, @DefaultValue("") String password) {
+    public record Admin(@DefaultValue("admin") String username, @DefaultValue("") String password,
+                        @DefaultValue("false") boolean resetPassword) {
     }
 
     /**

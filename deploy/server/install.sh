@@ -11,6 +11,7 @@
 #    --institution "TEXT"  the name shown in the page header, e.g. "Department of Computer Science"
 #    --no-sandbox          do not run student programs in Docker containers (not recommended)
 #    --no-https            serve plain HTTP on port 80 instead of HTTPS (for testing only)
+#    --reset-admin-password  forgot the admin password? This prints a new one-time password
 #
 #  Run it again at any time to update CodeLab to the newest version; your data is kept.
 #
@@ -31,6 +32,7 @@ DOMAIN=""
 INSTITUTION=""
 SANDBOX=yes
 HTTPS=yes
+RESET_ADMIN=no
 
 say()  { printf '\n\033[1;32m==> %s\033[0m\n' "$*"; }
 warn() { printf '\033[1;33mNote: %s\033[0m\n' "$*"; }
@@ -43,6 +45,7 @@ while [ $# -gt 0 ]; do
         --institution) INSTITUTION="${2:?--institution needs a name}"; shift ;;
         --no-sandbox)  SANDBOX=no ;;
         --no-https)    HTTPS=no ;;
+        --reset-admin-password) RESET_ADMIN=yes ;;
         *) die "Unknown option: $1" ;;
     esac
     shift
@@ -213,6 +216,8 @@ EOF
 systemctl daemon-reload
 systemctl enable codelab >/dev/null 2>&1
 STARTED_AT=$(date '+%Y-%m-%d %H:%M:%S')
+# For --reset-admin-password, CodeLab starts once with codelab.admin.reset-password=true.
+[ "$RESET_ADMIN" = yes ] && systemctl set-environment CODELAB_ADMIN_RESETPASSWORD=true
 systemctl restart codelab
 
 LOCAL_URL="http://127.0.0.1:8080/login"
@@ -221,6 +226,7 @@ for _ in $(seq 1 120); do
     curl -fs -o /dev/null "$LOCAL_URL" && break
     sleep 2
 done
+[ "$RESET_ADMIN" = yes ] && systemctl unset-environment CODELAB_ADMIN_RESETPASSWORD
 curl -fs -o /dev/null "$LOCAL_URL" || die "CodeLab did not start. See the log with: sudo journalctl -u codelab -n 100"
 
 # ---- HTTPS -----------------------------------------------------------------------------------------
@@ -245,7 +251,7 @@ fi
 
 # ---- Done ------------------------------------------------------------------------------------------
 ADMIN_PASSWORD=$(journalctl -u codelab --since "$STARTED_AT" --no-pager 2>/dev/null \
-    | awk '/Created the first administrator account/ {found=1} found && /password:/ {print $NF; exit}')
+    | awk '/(Created the first|Reset the) administrator/ {found=1} found && /password:/ {print $NF; exit}')
 
 printf '\n\033[1;32m%s\033[0m\n' "================================================================="
 printf '  CodeLab is running at:  %s\n' "$ADDRESS"

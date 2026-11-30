@@ -42,6 +42,9 @@ public class AdminBootstrap implements ApplicationRunner {
     @Transactional
     public void run(ApplicationArguments args) {
         if (users.existsByRole(Role.ADMIN)) {
+            if (properties.admin().resetPassword()) {
+                resetAdminPassword();
+            }
             return;
         }
         String username = properties.admin().username();
@@ -65,5 +68,29 @@ public class AdminBootstrap implements ApplicationRunner {
         } else {
             log.info("Created the first administrator account '{}'.", admin.getUsername());
         }
+    }
+
+    /**
+     * The way back in for a forgotten admin password: start CodeLab once with
+     * {@code codelab.admin.reset-password=true} (the server installer's --reset-admin-password does
+     * this) and a new one-time password is written to the log.
+     */
+    private void resetAdminPassword() {
+        User admin = users.findByUsername(User.normalizeUsername(properties.admin().username())).orElse(null);
+        if (admin == null || admin.getRole() != Role.ADMIN) {
+            log.warn("Could not reset the admin password: there is no administrator called '{}'.", properties.admin().username());
+            return;
+        }
+        String password = Passwords.randomPassword();
+        admin.changePassword(passwordEncoder.encode(password), true);
+        users.save(admin);
+        log.warn("""
+
+                ==================================================================
+                  Reset the administrator's password.
+                    username: {}
+                    password: {}
+                  Sign in and choose a new password. This message is shown once.
+                ==================================================================""", admin.getUsername(), password);
     }
 }
