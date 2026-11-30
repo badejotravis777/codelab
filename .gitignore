@@ -1,0 +1,22 @@
+# Maven build output
+target/
+
+# Local database files (they contain real student data: never commit them)
+data/
+*.mv.db
+*.trace.db
+
+# Local settings that may contain passwords
+application-local.properties
+.env
+
+# IDE and OS files
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+nbproject/
+.DS_Store
+Thumbs.db
