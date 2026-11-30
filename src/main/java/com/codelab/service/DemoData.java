@@ -103,7 +103,7 @@ public class DemoData implements ApplicationRunner {
         log.warn("""
 
                 ==================================================================
-                  Demo data loaded. Open http://localhost:8080 and sign in as:
+                  Demo data loaded. Open CodeLab in your browser and sign in as:
                     lecturer: {} / {}
                     student:  DEMO/24/CSC/001 / {}   (001 to 012)
                     admin:    admin / (codelab.admin.password in application-demo.properties)

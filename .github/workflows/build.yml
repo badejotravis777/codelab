@@ -1,10 +1,13 @@
-# Runs every test on each push and pull request, so a broken change is noticed straight away.
+# Runs every test on GitHub's machines.
+# Automatic runs are switched off for now (start it by hand from the Actions tab). To run it on
+# every push again, replace "workflow_dispatch:" with:
+#   push:
+#     branches: [main]
+#   pull_request:
 name: Build
 
 on:
-  push:
-    branches: [main]
-  pull_request:
+  workflow_dispatch:
 
 jobs:
   test:

@@ -1,13 +1,57 @@
 # Deployment
 
-Two ways to run CodeLab, depending on the stage you are at.
+Three ways to run CodeLab, depending on the stage you are at.
 
-| | Pilot on one machine | Department server |
-| --- | --- | --- |
-| Good for | one lecturer, one class, a few weeks | several courses, a whole semester |
-| Database | built-in H2 (a file in `./data`) | PostgreSQL |
-| Student code isolation | safety scan + separate JVM | + containers (see SECURITY.md) |
-| Set-up time | 10 minutes | about an hour |
+| | Online demo | Pilot on one machine | Department server |
+| --- | --- | --- | --- |
+| Good for | showing people, trying it out | one lecturer, one class, a few weeks | several courses, a whole semester |
+| Where | Hugging Face Spaces (free) | a laptop or lab PC | a school server |
+| Data | example class, reset on restart | built-in H2 (a file in `./data`) | PostgreSQL |
+| Set-up time | 10 minutes, no installing | 10 minutes | about an hour |
+
+> **Why not Vercel or Netlify?** Those host websites and short serverless functions. CodeLab is a
+> Java server that must keep running, and it compiles and runs students' programs, so it needs a
+> host that runs a full container.
+
+## Option 0: Free online demo on Hugging Face Spaces
+
+Hugging Face Spaces runs Docker containers for free (2 CPUs, 16 GB of memory, no card needed).
+The files are in [`deploy/huggingface/`](../deploy/huggingface). The Space downloads the code from
+GitHub when it builds, so you only ever add one file to it.
+
+1. Create a free account at <https://huggingface.co/join>.
+2. Go to <https://huggingface.co/new-space>. Name it `codelab`, choose **Docker** as the SDK and the
+   **Blank** template, hardware **CPU basic (free)**, then **Create Space**.
+3. In the new Space, open **Files** → **+ Add file** → **Create a new file**. Name it `Dockerfile`,
+   paste the contents of [`deploy/huggingface/Dockerfile`](../deploy/huggingface/Dockerfile), and
+   press **Commit**. (If the Space already has a `Dockerfile`, replace its contents.)
+4. Wait while it builds: the status at the top goes from *Building* to *Running*. The first build
+   takes about 5 to 10 minutes.
+5. Open CodeLab at its **direct address**, `https://<your-username>-codelab.hf.space`. The Space's
+   page on huggingface.co shows apps inside a frame, which CodeLab refuses for security
+   (anti-clickjacking), so use the direct address. It is also shown under **⋮ → Embed this Space**.
+6. Sign in with the demo accounts from the README.
+
+Good to know:
+- **Anyone with the address can sign in with the demo accounts.** To stop strangers using the
+  admin account, add a secret in **Settings → Variables and secrets**: name
+  `CODELAB_ADMIN_PASSWORD`, value of your choice, then restart the Space.
+- The demo data resets whenever the Space restarts. Use this for demonstrations, not real classes.
+- Free Spaces go to sleep after 48 hours without visitors; the next visit wakes it in about a minute.
+- **To update it** after pushing to GitHub: **Settings → Factory rebuild**.
+- Each program runs inside the Space's own container, which keeps it away from your accounts and
+  other people's data.
+
+The repository's main [`Dockerfile`](../Dockerfile) works the same way on other container hosts
+(Render, Railway, Fly.io) or on a server with Docker:
+
+```bash
+docker build -t codelab .
+```
+
+```bash
+docker run -p 8080:8080 -e CODELAB_ADMIN_PASSWORD=choose-one -e SPRING_PROFILES_ACTIVE=demo codelab
+```
 
 ## Requirements
 

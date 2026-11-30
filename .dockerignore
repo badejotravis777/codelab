@@ -1,0 +1,8 @@
+# Files Docker does not need to copy into the image.
+target/
+data/
+.git/
+.idea/
+.vscode/
+*.iml
+docs/images/

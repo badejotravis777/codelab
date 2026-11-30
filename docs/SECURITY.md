@@ -63,12 +63,25 @@ read-only file system, an unprivileged user, and access only to its own compiled
 
 - The Java version in the image must be at least the version of the JDK running CodeLab, because
   the classes are compiled by CodeLab's JDK.
-- Starting a container adds roughly half a second per test, so raise
-  `codelab.grading.startup-allowance` (for example to `3s`) and keep the number of tests modest.
+- Starting a container adds about a quarter to half a second per test, depending on the
+  machine. Raise `codelab.grading.startup-allowance` (for example to `3s`) and keep the number of
+  tests modest.
 - The user running CodeLab needs permission to use Docker. Treat that account as privileged.
-- This configuration was written for Docker but has **not been run in CodeLab's automated tests**
-  (the test machine has no Docker daemon). Try it on the real server before relying on it, for
-  example by submitting a program that tries to open a socket.
+
+**How it was tested.** With Docker 29 and the `eclipse-temurin:21-jre` image, and with the safety
+scan deliberately switched *off*, so the container alone had to stop each program:
+
+| The program tried to... | Result |
+| --- | --- |
+| print the right answer | passed |
+| open a network connection | `SocketException: Network is unreachable` |
+| read a file on the server (`/home/.../pom.xml`) | `NoSuchFileException`: it cannot see the server's files |
+| write a file into its own folder | `Read-only file system` |
+| find out which user it runs as | `uid=65534(nobody)` |
+
+That test also found a bug, now fixed: temporary folders were readable by their owner only, so
+the unprivileged container user could not load the program (`GraderTest` now guards against it).
+Repeat a quick check on your own server after setting it up.
 
 Other options: run the whole of CodeLab in its own virtual machine, or use `nsjail` or
 `firejail` through the same prefix setting.

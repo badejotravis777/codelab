@@ -1,9 +1,11 @@
 package com.codelab.grading;
 
 import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+import java.nio.file.FileSystems;
 import java.time.Duration;
 import java.util.List;
 
@@ -160,6 +162,30 @@ class GraderTest {
                         }
                     }
                     """, List.of(new TestSpec("Env", "", "false", 1)), Duration.ofSeconds(2), ComparisonMode.EXACT);
+
+            assertThat(report.outcomes().get(0).verdict()).isEqualTo(Verdict.PASSED);
+        }
+    }
+
+    @Test
+    void otherUsersCanReadTheCompiledProgram() {
+        // Found while testing the Docker sandbox: temp folders are owner-only by default, so a
+        // container running as the unprivileged "nobody" user could not load the student's class.
+        Assumptions.assumeTrue(FileSystems.getDefault().supportedFileAttributeViews().contains("posix"));
+        SandboxSettings noScan = new SandboxSettings(Duration.ofSeconds(20), Duration.ofSeconds(1), 128,
+                64 * 1024, 64 * 1024, false, true, null, List.of(), null);
+        try (Grader unscanned = new Grader(noScan)) {
+            GradingReport report = unscanned.grade("""
+                    import java.nio.file.*;
+                    import java.nio.file.attribute.PosixFilePermission;
+                    public class Main {
+                        public static void main(String[] args) throws Exception {
+                            var permissions = Files.getPosixFilePermissions(Path.of("."));
+                            System.out.println(permissions.contains(PosixFilePermission.OTHERS_READ)
+                                    && permissions.contains(PosixFilePermission.OTHERS_EXECUTE));
+                        }
+                    }
+                    """, List.of(new TestSpec("Folder is readable", "", "true", 1)), Duration.ofSeconds(2), ComparisonMode.EXACT);
 
             assertThat(report.outcomes().get(0).verdict()).isEqualTo(Verdict.PASSED);
         }

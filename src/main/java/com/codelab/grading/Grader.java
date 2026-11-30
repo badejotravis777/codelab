@@ -5,8 +5,10 @@ import com.codelab.source.Token;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.PosixFilePermissions;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -73,6 +75,7 @@ public final class Grader implements AutoCloseable {
         try {
             Files.createDirectories(settings.workRoot());
             workDir = Files.createTempDirectory(settings.workRoot(), "codelab-");
+            allowOthersToRead(workDir);
             JavaSourceCompiler.Result compiled = compiler.compile(source, entry, workDir);
             if (!compiled.success()) {
                 return GradingReport.compileError(compiled.messages());
@@ -163,6 +166,18 @@ public final class Grader implements AutoCloseable {
             return text;
         }
         return String.join("\n", List.of(lines).subList(0, maxLines)) + "\n... (" + (lines.length - maxLines) + " more lines)";
+    }
+
+    /**
+     * Temporary folders are created readable by their owner only. When programs run in a
+     * container as an unprivileged user (see docs/SECURITY.md), that user must be able to read
+     * the compiled classes, so the folder is opened up to read-and-enter (rwxr-xr-x). Nothing in
+     * it is secret: it holds the student's code for the few seconds grading takes.
+     */
+    private static void allowOthersToRead(Path folder) throws IOException {
+        if (FileSystems.getDefault().supportedFileAttributeViews().contains("posix")) {
+            Files.setPosixFilePermissions(folder, PosixFilePermissions.fromString("rwxr-xr-x"));
+        }
     }
 
     private static String kilobytes(int bytes) {
