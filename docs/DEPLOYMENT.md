@@ -17,10 +17,10 @@ Two ways to run CodeLab, depending on the stage you are at.
   starts a JVM of up to 128 MB.
 - For the department server: PostgreSQL 14 or newer, and ideally Docker.
 
-Build the jar once, on any machine with Maven:
+Build the jar once, on any machine with JDK 21:
 
 ```bash
-mvn package
+./mvnw package
 ```
 
 This produces `target/codelab.jar`, a single file containing everything.

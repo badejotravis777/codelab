@@ -25,8 +25,9 @@ convincing than any presentation.
 
 ## A 10-minute demonstration
 
-Run the demo on your laptop (`mvn spring-boot:run -Dspring-boot.run.profiles=demo`) and connect
-to a projector. Practise it twice beforehand.
+Run the demo on your laptop and connect to a projector. On Windows:
+`.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=demo"`
+(on macOS/Linux: `./mvnw spring-boot:run -Dspring-boot.run.profiles=demo`). Practise it twice beforehand.
 
 1. **(1 min) The problem.** "Every week, this many scripts are marked by hand."
 2. **(3 min) As a student** (`DEMO/24/CSC/010` / `student-demo`): open *Grade calculator*, write a

@@ -7,10 +7,10 @@
     * which Java version to compile for
     * how to package the app into one runnable file (target/codelab.jar)
 
-  Everyday commands:
-    mvn test               compile and run every test
-    mvn spring-boot:run    start the app on http://localhost:8080
-    mvn package            build target/codelab.jar  (then: java -jar target/codelab.jar)
+  Everyday commands (on Windows use .\mvnw.cmd instead of ./mvnw):
+    ./mvnw test               compile and run every test
+    ./mvnw spring-boot:run    start the app on http://localhost:8080
+    ./mvnw package            build target/codelab.jar  (then: java -jar target/codelab.jar)
 -->
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"

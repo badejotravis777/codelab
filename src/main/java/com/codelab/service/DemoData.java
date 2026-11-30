@@ -28,7 +28,7 @@ import java.util.List;
 /**
  * Fills an empty database with a realistic example class, for demonstrations and for trying
  * CodeLab out. It only runs with the "demo" profile:
- * <pre>mvn spring-boot:run -Dspring-boot.run.profiles=demo</pre>
+ * <pre>./mvnw spring-boot:run -Dspring-boot.run.profiles=demo</pre>
  *
  * <p>Everything here is invented: the people, the course and the matric numbers.
  */

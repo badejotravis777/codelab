@@ -57,9 +57,9 @@ a single lecturer can start using it for a single assignment.
 
 ## Try it in two minutes
 
-You need **JDK 21 or newer**. It must be the JDK (Java Development Kit), not only a JRE, because
-CodeLab uses the Java compiler. You also need **Maven 3.9+**, or an IDE such as IntelliJ IDEA,
-which comes with Maven built in.
+You only need **JDK 21 or newer** (the Java Development Kit, not just a JRE, because CodeLab uses
+the Java compiler). You do **not** need to install Maven: the project includes the Maven wrapper
+(`mvnw`), which downloads the right Maven version the first time you use it.
 
 ```bash
 git clone https://github.com/badejotravis777/codelab.git
@@ -69,9 +69,19 @@ git clone https://github.com/badejotravis777/codelab.git
 cd codelab
 ```
 
-```bash
-mvn spring-boot:run -Dspring-boot.run.profiles=demo
+On Windows (PowerShell or the VS Code terminal):
+
+```powershell
+.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=demo"
 ```
+
+On macOS or Linux:
+
+```bash
+./mvnw spring-boot:run -Dspring-boot.run.profiles=demo
+```
+
+The first run takes a few minutes while Maven and the libraries download.
 
 Open <http://localhost:8080>. The demo profile loads an example class into a temporary database.
 Everything is invented and disappears when you stop the app.
@@ -89,12 +99,14 @@ with renamed variables and changed formatting. Then sign in as a student and sub
 ## Running it for real
 
 ```bash
-mvn package
+./mvnw package
 ```
 
 ```bash
 CODELAB_ADMIN_PASSWORD='choose-a-strong-one' java -jar target/codelab.jar
 ```
+
+(On Windows use `.\mvnw.cmd package`.)
 
 On first start CodeLab creates the database (in `./data/`) and the `admin` account. Sign in as
 admin, create lecturer accounts, and you are ready. For a shared server, use PostgreSQL and run
@@ -144,7 +156,7 @@ src/main/resources/
 ## Tests
 
 ```bash
-mvn test
+./mvnw test
 ```
 
 There are 50 automated tests:

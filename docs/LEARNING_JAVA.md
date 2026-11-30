@@ -9,7 +9,7 @@ code that does a real job, then change that code yourself.
 2. Work through the stages **in order**. Each one points to a few files. Read the file top to
    bottom, then read the explanation here.
 3. Do the "Try it" task at the end of each step. Breaking things on purpose is part of the plan:
-   run `mvn test` afterwards and read what fails.
+   run the tests afterwards (`./mvnw test`, or `.\mvnw.cmd test` on Windows) and read what fails.
 4. When a stage feels comfortable, try the exercises at the end.
 
 Do not try to understand everything at once. Stages 1 to 3 are plain Java, the Java you are
@@ -20,18 +20,37 @@ spend weeks on stages 1 to 3.
 
 ## Setting up
 
-1. Install **JDK 21** (for example Eclipse Temurin from adoptium.net). Check it with
-   `java -version` and `javac -version`.
-2. Install **IntelliJ IDEA Community Edition** (free). It includes Maven.
-3. *File → Open*, choose the `codelab` folder. IntelliJ recognises `pom.xml` and downloads the
-   libraries, which takes a few minutes the first time.
-4. Open `src/test/java/com/codelab/grading/OutputComparatorTest.java` and press the green ▶ next
-   to the class name. Green ticks mean everything works.
-5. Run the app: open `CodeLabApplication.java`, click ▶ next to `main`, and choose *Modify run
-   configuration* → *Active profiles*: `demo`. Then open <http://localhost:8080>.
+You need two things: **Java (JDK 21)** and an editor. **VS Code** works well. IntelliJ IDEA is
+another popular choice, but you do not need it. You do not need to install Maven: the project's
+`mvnw` script downloads it for you.
 
-Useful IntelliJ keys: **Ctrl+Click** on a name jumps to where it is defined; **Ctrl+Alt+Left**
-jumps back; **Shift Shift** searches everything; **Ctrl+F12** lists the methods in a file.
+**1. Install JDK 21**
+- Go to <https://adoptium.net>, choose **Temurin 21 (LTS)** for your system and run the installer.
+- On Windows, tick **"Set JAVA_HOME variable"** and **"Add to PATH"** during installation.
+- Open a *new* terminal and check: `java -version` should print 21 (or newer).
+
+**2. Set up VS Code**
+- Install the **Extension Pack for Java** (by Microsoft) from the Extensions panel.
+- Optional but helpful: **Spring Boot Extension Pack** (by VMware).
+- *File → Open Folder* and choose the `codelab` folder. Wait for the Java extension to finish
+  loading the project; the status bar shows its progress the first time.
+
+**3. Run the tests**
+- Open the **Testing** panel (the flask icon on the left) and press ▶ to run everything, or
+  open a test file such as `src/test/java/com/codelab/grading/OutputComparatorTest.java` and
+  click **Run Test** above a test.
+- Or, in the VS Code terminal: `.\mvnw.cmd test` on Windows, `./mvnw test` on macOS/Linux.
+  Green ticks / `BUILD SUCCESS` mean everything works.
+
+**4. Run the app with the demo class**
+- Windows: `.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=demo"` (keep the quotes:
+  PowerShell needs them).
+- macOS/Linux: `./mvnw spring-boot:run -Dspring-boot.run.profiles=demo`
+- Open <http://localhost:8080>. Press **Ctrl+C** in the terminal to stop it.
+
+Useful VS Code keys: **Ctrl+Click** (or F12) on a name jumps to where it is defined;
+**Alt+Left** jumps back; **Ctrl+P** finds a file by name; **Ctrl+Shift+O** lists the methods in
+the current file; **Shift+F12** shows everywhere a method is used.
 
 ---
 
@@ -49,7 +68,7 @@ compiles and then fails at run time.
 carries a label and an explanation, read with `verdict.label()`.
 
 > **Try it:** add a constant to `ComparisonMode`, e.g. `IGNORE_CASE("Ignore upper/lower case")`.
-> Compile (`mvn compile`). The compiler now complains in `OutputComparator`, because its
+> Compile (`./mvnw compile`, or `.\mvnw.cmd compile` on Windows). The compiler now complains in `OutputComparator`, because its
 > `switch` no longer covers every case. That error is the compiler helping you.
 
 ### 1.2 Records: classes that carry data
