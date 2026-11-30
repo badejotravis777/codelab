@@ -5,7 +5,7 @@ Three ways to run CodeLab, depending on the stage you are at.
 | | Online demo | Pilot on one machine | Department server |
 | --- | --- | --- | --- |
 | Good for | showing people, trying it out | one lecturer, one class, a few weeks | several courses, a whole semester |
-| Where | Hugging Face Spaces (free) | a laptop or lab PC | a school server |
+| Where | a container host (e.g. Hugging Face Spaces) | a laptop or lab PC | a school server |
 | Data | example class, reset on restart | built-in H2 (a file in `./data`) | PostgreSQL |
 | Set-up time | 10 minutes, no installing | 10 minutes | about an hour |
 
@@ -13,15 +13,18 @@ Three ways to run CodeLab, depending on the stage you are at.
 > Java server that must keep running, and it compiles and runs students' programs, so it needs a
 > host that runs a full container.
 
-## Option 0: Free online demo on Hugging Face Spaces
+## Option 0: Online demo on Hugging Face Spaces
 
-Hugging Face Spaces runs Docker containers for free (2 CPUs, 16 GB of memory, no card needed).
+Hugging Face Spaces runs Docker containers with 2 CPUs and 16 GB of memory. **Note:** since 2026,
+Docker Spaces on the basic CPU need a Hugging Face **PRO** subscription (creating one on a free
+account fails with "requires a PRO subscription"); check their current pricing. Any other host that
+runs Docker containers works too (see the end of this section).
 The files are in [`deploy/huggingface/`](../deploy/huggingface). The Space downloads the code from
 GitHub when it builds, so you only ever add one file to it.
 
-1. Create a free account at <https://huggingface.co/join>.
+1. Create an account at <https://huggingface.co/join> and subscribe to PRO.
 2. Go to <https://huggingface.co/new-space>. Name it `codelab`, choose **Docker** as the SDK and the
-   **Blank** template, hardware **CPU basic (free)**, then **Create Space**.
+   **Blank** template, hardware **CPU basic**, then **Create Space**.
 3. In the new Space, open **Files** → **+ Add file** → **Create a new file**. Name it `Dockerfile`,
    paste the contents of [`deploy/huggingface/Dockerfile`](../deploy/huggingface/Dockerfile), and
    press **Commit**. (If the Space already has a `Dockerfile`, replace its contents.)
@@ -37,7 +40,7 @@ Good to know:
   admin account, add a secret in **Settings → Variables and secrets**: name
   `CODELAB_ADMIN_PASSWORD`, value of your choice, then restart the Space.
 - The demo data resets whenever the Space restarts. Use this for demonstrations, not real classes.
-- Free Spaces go to sleep after 48 hours without visitors; the next visit wakes it in about a minute.
+- Spaces on basic hardware go to sleep after 48 hours without visitors; the next visit wakes it in about a minute.
 - **To update it** after pushing to GitHub: **Settings → Factory rebuild**.
 - Each program runs inside the Space's own container, which keeps it away from your accounts and
   other people's data.

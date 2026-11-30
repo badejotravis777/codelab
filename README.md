@@ -84,7 +84,7 @@ On macOS or Linux:
 The first run takes a few minutes while Maven and the libraries download.
 
 **Prefer a link to installing anything?** [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) shows how to put
-the demo online for free on Hugging Face Spaces in about ten minutes.
+the demo online on a container host such as Hugging Face Spaces in about ten minutes.
 
 Open <http://localhost:8080>. The demo profile loads an example class into a temporary database.
 Everything is invented and disappears when you stop the app.
