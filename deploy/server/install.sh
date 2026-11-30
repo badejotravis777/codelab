@@ -51,6 +51,13 @@ while [ $# -gt 0 ]; do
     shift
 done
 
+# Choices from an earlier run (currently the web address) are remembered here, so updating does not
+# change them unless asked to.
+STATE_FILE="$APP_DIR/config/installer.state"
+if [ -z "$DOMAIN" ] && [ -f "$STATE_FILE" ]; then
+    DOMAIN=$(sed -n 's/^DOMAIN=//p' "$STATE_FILE" | head -n 1)
+fi
+
 # ---- Checks ---------------------------------------------------------------------------------------
 [ "$(id -u)" -eq 0 ] || die "Please run this with sudo."
 . /etc/os-release
@@ -141,9 +148,10 @@ fi
 (cd "$APP_DIR/src" && chmod +x mvnw && JAVA_HOME="$JAVA_HOME" ./mvnw -q -B package -DskipTests)
 install -m 644 "$APP_DIR/src/target/codelab.jar" "$APP_DIR/codelab.jar"
 
-if [ "$SANDBOX" = yes ]; then
+if [ "$SANDBOX" = yes ] && ! docker image inspect "$SANDBOX_IMAGE" >/dev/null 2>&1; then
     say "Downloading the container image for student programs"
-    docker pull -q "$SANDBOX_IMAGE" >/dev/null
+    docker pull -q "$SANDBOX_IMAGE" >/dev/null \
+        || die "Could not download $SANDBOX_IMAGE from Docker Hub (it may be busy). Wait a few minutes and run this again."
 fi
 
 # ---- Configuration ---------------------------------------------------------------------------------
@@ -244,6 +252,7 @@ ${DOMAIN} {
 EOF
     systemctl enable caddy >/dev/null 2>&1
     systemctl restart caddy
+    printf 'DOMAIN=%s\n' "$DOMAIN" > "$STATE_FILE"
     ADDRESS="https://${DOMAIN}"
 else
     ADDRESS="http://${PUBLIC_IP:-this-server-ip}"
