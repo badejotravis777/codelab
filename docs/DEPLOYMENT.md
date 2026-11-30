@@ -13,6 +13,24 @@ Three ways to run CodeLab, depending on the stage you are at.
 > Java server that must keep running, and it compiles and runs students' programs, so it needs a
 > host that runs a full container.
 
+## Quickest: share a free link from your own laptop
+
+Run the demo on your computer, then let a free Cloudflare "quick tunnel" give it a public https
+address that anyone can open. No account is needed. The link works only while your laptop is on
+and both commands are running, and it changes each time, so it suits demos and testing with
+classmates, not a real class.
+
+1. Start CodeLab: `./mvnw spring-boot:run -Dspring-boot.run.profiles=demo`
+2. Download `cloudflared` from <https://github.com/cloudflare/cloudflared/releases/latest>
+   (on a Mac: `cloudflared-darwin-arm64.tgz` for Apple chips, `cloudflared-darwin-amd64.tgz` for
+   Intel) and unpack it.
+3. In a second terminal, in the folder where you unpacked it:
+   `./cloudflared tunnel --url http://localhost:8080`
+4. It prints an address like `https://something-random.trycloudflare.com`. Share that.
+
+Anyone with the link can sign in with the demo accounts, and the programs they submit run on
+your laptop (with the safety checks from SECURITY.md). Stop both commands with Ctrl+C when done.
+
 ## Option 0: Online demo on Hugging Face Spaces
 
 Hugging Face Spaces runs Docker containers with 2 CPUs and 16 GB of memory. **Note:** since 2026,
