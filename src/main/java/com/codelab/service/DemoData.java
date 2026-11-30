@@ -1,5 +1,6 @@
 package com.codelab.service;
 
+import com.codelab.config.CodeLabProperties;
 import com.codelab.domain.Assignment;
 import com.codelab.domain.Course;
 import com.codelab.domain.Enrollment;
@@ -53,16 +54,19 @@ public class DemoData implements ApplicationRunner {
     private final AssignmentService assignments;
     private final SubmissionService submissions;
     private final PasswordEncoder passwordEncoder;
+    private final CodeLabProperties properties;
     private final Clock clock;
 
     public DemoData(UserRepository users, CourseRepository courses, EnrollmentRepository enrollments,
-                    AssignmentService assignments, SubmissionService submissions, PasswordEncoder passwordEncoder, Clock clock) {
+                    AssignmentService assignments, SubmissionService submissions, PasswordEncoder passwordEncoder,
+                    CodeLabProperties properties, Clock clock) {
         this.users = users;
         this.courses = courses;
         this.enrollments = enrollments;
         this.assignments = assignments;
         this.submissions = submissions;
         this.passwordEncoder = passwordEncoder;
+        this.properties = properties;
         this.clock = clock;
     }
 
@@ -106,10 +110,10 @@ public class DemoData implements ApplicationRunner {
                   Demo data loaded. Open CodeLab in your browser and sign in as:
                     lecturer: {} / {}
                     student:  DEMO/24/CSC/001 / {}   (001 to 012)
-                    admin:    admin / (codelab.admin.password in application-demo.properties)
+                    admin:    {} / {}
                   Students can join with the code DEMO24.
                 ==================================================================""",
-                LECTURER, LECTURER_PASSWORD, STUDENT_PASSWORD);
+                LECTURER, LECTURER_PASSWORD, STUDENT_PASSWORD, properties.admin().username(), properties.admin().password());
     }
 
     private void submit(Assignment assignment, User student, String code) {
