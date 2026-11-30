@@ -187,7 +187,7 @@ class SimilarityDetectorTest {
                     + bodies.get(i) + "\n}\n}\n"));
         }
 
-        double unfiltered = new SimilarityDetector(12, 6, 1.0, 20).analyze(sources, null).matches().get(0).score();
+        double unfiltered = new SimilarityDetector(12, 6, 1.0, 30).analyze(sources, null).matches().get(0).score();
         List<Match> filtered = detector.analyze(sources, null).matches();
 
         assertThat(unfiltered).isGreaterThan(0.5);
@@ -240,6 +240,47 @@ class SimilarityDetectorTest {
                 new SimilarityDetector.Source("one", one), new SimilarityDetector.Source("two", two)), null);
 
         assertThat(report.matches()).isEmpty();
+    }
+
+    @Test
+    void neighbouringCoincidencesDoNotAddUpToAMatch() {
+        // Found while testing the demo class: the shared imports and the shared main signature sit
+        // next to each other in the first program but far apart in the second. Each is short, so
+        // neither is evidence of copying, and together they must not count as one long match.
+        String first = """
+                import java.io.File;
+                import java.util.Scanner;
+
+                public class Main {
+                    public static void main(String[] args) throws Exception {
+                        Scanner answers = new Scanner(new File("/tmp/answers.txt"));
+                        System.out.println(answers.nextLine());
+                    }
+                }
+                """;
+        String second = """
+                import java.io.BufferedReader;
+                import java.io.IOException;
+                import java.io.InputStreamReader;
+
+                public class Main {
+                    private static String letter(int score) {
+                        if (score < 40) return "F";
+                        if (score < 70) return "B";
+                        return "A";
+                    }
+
+                    public static void main(String[] args) throws IOException {
+                        BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
+                        System.out.println("Grade: " + letter(Integer.parseInt(reader.readLine())));
+                    }
+                }
+                """;
+        SimilarityReport report = detector.analyze(List.of(
+                new SimilarityDetector.Source("first", first), new SimilarityDetector.Source("second", second)), null);
+
+        assertThat(report.matches()).isEmpty();
+        assertThat(report.detail("first", "second").orElseThrow().blocks()).isEmpty();
     }
 
     @Test

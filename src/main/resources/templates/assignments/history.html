@@ -4,7 +4,7 @@
 <body>
 <div th:fragment="history(history)" class="card">
     <h2>Your attempts</h2>
-    <p class="empty" th:if="${#lists.isEmpty(history)}">Nothing yet. Write your code above and run the sample tests.</p>
+    <p class="empty" th:if="${#lists.isEmpty(history)}">Nothing yet. Write your code above and run the tests.</p>
     <div class="table-wrap" th:unless="${#lists.isEmpty(history)}">
         <table class="data">
             <thead><tr><th>When</th><th>Type</th><th>Result</th><th></th></tr></thead>

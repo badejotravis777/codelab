@@ -16,8 +16,9 @@ import java.util.Set;
  * <ol>
  *   <li><b>Find candidates fast.</b> Each program is reduced to a small winnowed sample of
  *       fingerprints. Pairs that share no fingerprint are skipped straight away.</li>
- *   <li><b>Measure exactly.</b> For the remaining pairs we mark every token of one program that
- *       sits inside a k-gram also found in the other, and report the fraction marked.</li>
+ *   <li><b>Measure exactly.</b> For the remaining pairs we find every stretch of code that appears,
+ *       in the same order, in both programs (using all k-grams, not just the sample), drop
+ *       stretches too short to mean anything, and report the fraction of each program covered.</li>
  * </ol>
  *
  * <p>Two sources of innocent similarity are removed first:
@@ -44,9 +45,10 @@ public final class SimilarityDetector {
      * @param k              tokens per k-gram; smaller finds shorter matches but more coincidences
      * @param window         winnowing window
      * @param commonFraction fragments found in more than this fraction of programs are ignored
-     * @param minMatchTokens shared runs shorter than this are treated as coincidence. Real copying
-     *                       produces long runs; two students who both wrote
-     *                       {@code public static void main(String[] args) throws IOException {}} do not.
+     * @param minMatchTokens shared stretches shorter than this are treated as coincidence (30 tokens is
+     *                       about three lines). Real copying produces long stretches. Two students who both wrote
+     *                       {@code public static void main(String[] args) throws IOException} and then
+     *                       {@code new BufferedReader(new InputStreamReader(...))} do not.
      */
     public SimilarityDetector(int k, int window, double commonFraction, int minMatchTokens) {
         if (minMatchTokens < k) {
@@ -59,7 +61,7 @@ public final class SimilarityDetector {
 
     /** Defaults that work well for short beginner programs. */
     public static SimilarityDetector withDefaults() {
-        return new SimilarityDetector(12, 6, 0.5, 20);
+        return new SimilarityDetector(12, 6, 0.5, 30);
     }
 
     public SimilarityReport analyze(List<Source> sources, String starterCode) {
@@ -130,11 +132,24 @@ public final class SimilarityDetector {
         return groups;
     }
 
+    /**
+     * A stretch of code found in both programs: k-grams {@code aFirst..aLast} of the first program
+     * line up with k-grams {@code bFirst..bLast} of the second.
+     */
+    private record Region(int aFirst, int aLast, int bFirst, int bLast) {
+
+        /** How many tokens the region covers in the first program. */
+        int tokens(int k) {
+            return aLast - aFirst + k;
+        }
+    }
+
     Match compare(Fingerprinter.Program a, Fingerprinter.Program b, Set<Long> ignored, Set<Long> starter) {
         if (!shareAFingerprint(a, b, ignored)) {
             return new Match(a.id(), b.id(), 0, 0); // Stage 1: no candidate, skip the exact measure.
         }
-        return new Match(a.id(), b.id(), share(a, b, ignored, starter), share(b, a, ignored, starter));
+        List<Region> regions = regions(a, b, ignored, starter);
+        return new Match(a.id(), b.id(), coverage(a, regions, true, starter), coverage(b, regions, false, starter));
     }
 
     private static boolean shareAFingerprint(Fingerprinter.Program a, Fingerprinter.Program b, Set<Long> ignored) {
@@ -149,26 +164,89 @@ public final class SimilarityDetector {
     }
 
     /**
-     * Stage 2: the fraction of {@code program}'s own tokens that sit inside a k-gram also found
-     * in {@code other}. Tokens that came from the starter code count on neither side of the fraction.
+     * Stage 2: finds the stretches of code the two programs share.
+     *
+     * <p>We walk through a's k-grams in order. When one also occurs in b, we either extend the
+     * current region (if b's occurrence continues where the region left off in b) or start a new
+     * one. Regions are therefore <em>paired</em>: a region is the same code in the same order in
+     * both programs. Two unrelated coincidences that happen to sit next to each other in one
+     * program stay two separate short regions, and short regions are dropped.
      */
-    private double share(Fingerprinter.Program program, Fingerprinter.Program other, Set<Long> ignored, Set<Long> starter) {
+    private List<Region> regions(Fingerprinter.Program a, Fingerprinter.Program b, Set<Long> ignored, Set<Long> starter) {
+        int k = fingerprinter.k();
+
+        // Where each k-gram hash occurs in b. A hash can occur several times (repeated else-if
+        // branches look identical once names are removed), so we keep every position.
+        Map<Long, List<Integer>> positionsInB = new HashMap<>();
+        long[] bGrams = b.kGrams();
+        for (int j = 0; j < bGrams.length; j++) {
+            positionsInB.computeIfAbsent(bGrams[j], hash -> new ArrayList<>()).add(j);
+        }
+
+        List<int[]> open = new ArrayList<>(); // {aFirst, aLast, bFirst, bLast}, while still growing
+        long[] aGrams = a.kGrams();
+        for (int i = 0; i < aGrams.length; i++) {
+            List<Integer> positions = positionsInB.get(aGrams[i]);
+            if (positions == null || ignored.contains(aGrams[i]) || starter.contains(aGrams[i])) {
+                continue;
+            }
+            int[] current = open.isEmpty() ? null : open.get(open.size() - 1);
+            Integer continuation = current == null || i > current[1] + k ? null
+                    : closestAfter(positions, current[3], current[3] + (i - current[1]), k);
+            if (continuation != null) {
+                current[1] = i;
+                current[3] = continuation;
+            } else {
+                open.add(new int[]{i, i, positions.get(0), positions.get(0)});
+            }
+        }
+
+        List<Region> regions = new ArrayList<>();
+        for (int[] r : open) {
+            Region region = new Region(r[0], r[1], r[2], r[3]);
+            if (region.tokens(k) >= minMatchTokens) {
+                regions.add(region);
+            }
+        }
+        return regions;
+    }
+
+    /** The position after {@code last} (and at most {@code k} past it) closest to {@code expected}, or null. */
+    private static Integer closestAfter(List<Integer> positions, int last, int expected, int k) {
+        Integer best = null;
+        for (int position : positions) {
+            if (position > last && position <= last + k
+                    && (best == null || Math.abs(position - expected) < Math.abs(best - expected))) {
+                best = position;
+            }
+        }
+        return best;
+    }
+
+    /**
+     * The fraction of a program's own tokens covered by the shared regions. Tokens that came from
+     * the starter code count on neither side of the fraction.
+     */
+    private double coverage(Fingerprinter.Program program, List<Region> regions, boolean firstProgram, Set<Long> starter) {
         int k = fingerprinter.k();
         int size = program.tokens().size();
-        boolean[] shared = new boolean[size];
         boolean[] fromStarter = new boolean[size];
         long[] kGrams = program.kGrams();
         for (int start = 0; start < kGrams.length; start++) {
-            long hash = kGrams[start];
-            boolean[] mark = starter.contains(hash) ? fromStarter
-                    : other.allHashes().contains(hash) && !ignored.contains(hash) ? shared : null;
-            if (mark != null) {
+            if (starter.contains(kGrams[start])) {
                 for (int i = start; i < start + k; i++) {
-                    mark[i] = true;
+                    fromStarter[i] = true;
                 }
             }
         }
-        dropShortRuns(shared);
+        boolean[] shared = new boolean[size];
+        for (Region region : regions) {
+            int first = firstProgram ? region.aFirst() : region.bFirst();
+            int last = (firstProgram ? region.aLast() : region.bLast()) + k - 1;
+            for (int i = first; i <= last && i < size; i++) {
+                shared[i] = true;
+            }
+        }
         int ownTokens = 0;
         int sharedTokens = 0;
         for (int i = 0; i < size; i++) {
@@ -182,78 +260,18 @@ public final class SimilarityDetector {
         return ownTokens == 0 ? 0 : (double) sharedTokens / ownTokens;
     }
 
-    /** Un-marks every run of consecutive shared tokens that is shorter than {@code minMatchTokens}. */
-    private void dropShortRuns(boolean[] shared) {
-        int i = 0;
-        while (i < shared.length) {
-            if (!shared[i]) {
-                i++;
-                continue;
-            }
-            int start = i;
-            while (i < shared.length && shared[i]) {
-                i++;
-            }
-            if (i - start < minMatchTokens) {
-                for (int j = start; j < i; j++) {
-                    shared[j] = false;
-                }
-            }
-        }
-    }
-
-    /** Groups the shared k-grams of two programs into numbered regions for side-by-side display. */
+    /** The shared regions of two programs, numbered largest first, with line numbers for display. */
     MatchDetail detail(Fingerprinter.Program a, Fingerprinter.Program b, Set<Long> ignored, Set<Long> starter) {
-        Match match = compare(a, b, ignored, starter);
         int k = fingerprinter.k();
-
-        // Where each k-gram hash occurs in b. A hash can occur several times (repeated else-if
-        // branches look identical once names are removed), so we keep every position.
-        Map<Long, List<Integer>> positionsInB = new HashMap<>();
-        long[] bGrams = b.kGrams();
-        for (int j = 0; j < bGrams.length; j++) {
-            positionsInB.computeIfAbsent(bGrams[j], hash -> new ArrayList<>()).add(j);
-        }
-
-        List<int[]> regions = new ArrayList<>(); // {aFirstGram, aLastGram, bFirstGram, bLastGram}
-        long[] aGrams = a.kGrams();
-        for (int i = 0; i < aGrams.length; i++) {
-            List<Integer> positions = positionsInB.get(aGrams[i]);
-            if (positions == null || ignored.contains(aGrams[i]) || starter.contains(aGrams[i])) {
-                continue;
-            }
-            int[] current = regions.isEmpty() ? null : regions.get(regions.size() - 1);
-            Integer continuation = current == null || i > current[1] + k ? null
-                    : closestAfter(positions, current[3], current[3] + (i - current[1]), k);
-            if (continuation != null) {
-                current[1] = i;
-                current[3] = continuation;
-            } else {
-                regions.add(new int[]{i, i, positions.get(0), positions.get(0)});
-            }
-        }
-
-        regions.removeIf(r -> r[1] - r[0] + k < minMatchTokens);
-        regions.sort(Comparator.comparingInt((int[] r) -> r[1] - r[0]).reversed());
+        List<Region> regions = new ArrayList<>(regions(a, b, ignored, starter));
+        regions.sort(Comparator.comparingInt((Region r) -> r.tokens(k)).reversed());
         List<MatchDetail.Block> blocks = new ArrayList<>();
-        for (int[] r : regions) {
+        for (Region r : regions) {
             blocks.add(new MatchDetail.Block(blocks.size() + 1,
-                    a.tokens().get(r[0]).line(), a.tokens().get(r[1] + k - 1).line(),
-                    b.tokens().get(r[2]).line(), b.tokens().get(r[3] + k - 1).line(),
-                    r[1] - r[0] + k));
+                    a.tokens().get(r.aFirst()).line(), a.tokens().get(r.aLast() + k - 1).line(),
+                    b.tokens().get(r.bFirst()).line(), b.tokens().get(r.bLast() + k - 1).line(),
+                    r.tokens(k)));
         }
-        return new MatchDetail(match, blocks);
-    }
-
-    /** The position after {@code last} (and at most {@code k} past it) closest to {@code expected}, or null. */
-    private static Integer closestAfter(List<Integer> positions, int last, int expected, int k) {
-        Integer best = null;
-        for (int position : positions) {
-            if (position > last && position <= last + k
-                    && (best == null || Math.abs(position - expected) < Math.abs(best - expected))) {
-                best = position;
-            }
-        }
-        return best;
+        return new MatchDetail(compare(a, b, ignored, starter), blocks);
     }
 }
