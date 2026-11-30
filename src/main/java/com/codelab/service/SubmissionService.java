@@ -56,6 +56,14 @@ public class SubmissionService {
      *                 check their own tests with a model answer before publishing.
      */
     public Submission submit(Long assignmentId, CurrentUser me, String sourceCode, boolean practice) {
+        return submit(assignmentId, me, sourceCode, practice, true);
+    }
+
+    /**
+     * The same, but lets {@link DemoData} skip the cooldown when it creates the example class:
+     * it submits for many students within a second. Package-private, so web requests cannot use it.
+     */
+    Submission submit(Long assignmentId, CurrentUser me, String sourceCode, boolean practice, boolean enforceCooldown) {
         Assignment assignment = assignments.findWithTestsById(assignmentId)
                 .orElseThrow(() -> new NotFoundException("Assignment"));
         access.requireView(assignment, me);
@@ -81,7 +89,9 @@ public class SubmissionService {
 
         User student = users.getReferenceById(me.id());
         Instant now = Instant.now(clock);
-        enforceCooldown(student, now);
+        if (enforceCooldown) {
+            enforceCooldown(student, now);
+        }
 
         boolean afterDeadline = !assignment.isOpen(now);
         if (!practice && afterDeadline && !assignment.isAllowLate()) {

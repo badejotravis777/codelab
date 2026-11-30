@@ -117,7 +117,7 @@ public class DemoData implements ApplicationRunner {
     }
 
     private void submit(Assignment assignment, User student, String code) {
-        submissions.submit(assignment.getId(), new CurrentUser(student), code, false);
+        submissions.submit(assignment.getId(), new CurrentUser(student), code, false, false);
     }
 
     private static AssignmentDetails sumOfTwoNumbers(Instant now) {
