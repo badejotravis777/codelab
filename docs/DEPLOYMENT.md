@@ -13,6 +13,16 @@ Three ways to run CodeLab, depending on the stage you are at.
 > Java server that must keep running, and it compiles and runs students' programs, so it needs a
 > host that runs a full container.
 
+## Easiest real server: one command
+
+On any Ubuntu server (for example Oracle Cloud's free Arm server), this installs and configures
+everything below (Java, PostgreSQL, Docker isolation, HTTPS, firewall, a service), and running it
+again updates CodeLab. Step-by-step for Oracle Cloud: **[ORACLE_CLOUD.md](ORACLE_CLOUD.md)**.
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/badejotravis777/codelab/main/deploy/server/install.sh | sudo bash
+```
+
 ## Quickest: share a free link from your own laptop
 
 Run the demo on your computer, then let a free Cloudflare "quick tunnel" give it a public https

@@ -178,6 +178,7 @@ GitHub Actions runs them on every push.
 | [Architecture](docs/ARCHITECTURE.md) | How the parts fit together, and why |
 | [Security](docs/SECURITY.md) | What is protected, how, and what to add on a shared server |
 | [Deployment](docs/DEPLOYMENT.md) | Installing on a school server with PostgreSQL |
+| [Free server on Oracle Cloud](docs/ORACLE_CLOUD.md) | Putting CodeLab online for free, step by step, with a one-command installer |
 | [Pilot plan](docs/PILOT_PLAN.md) | Proposing CodeLab to a department and running a first pilot |
 
 ## Built with
