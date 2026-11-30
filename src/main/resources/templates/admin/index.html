@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Administration')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<main class="container">
+    <th:block th:replace="~{fragments/layout :: flash}"></th:block>
+    <div class="page-header">
+        <div>
+            <h1>Administration</h1>
+            <p class="subtitle">Create lecturer accounts and reset forgotten passwords. Students create their own accounts.</p>
+        </div>
+    </div>
+
+    <div class="alert alert-success" th:if="${issued}">
+        <p><strong>One-time password for <span th:text="${issued.fullName()}"></span></strong></p>
+        <p>Username <span class="mono" th:text="${issued.username()}"></span> · temporary password
+            <span class="join-code" th:text="${issued.password()}"></span></p>
+        <p class="small">Give it to them privately. They must choose a new password when they sign in. This is the only time it is shown.</p>
+    </div>
+
+    <div class="grid grid-2">
+        <div class="card">
+            <h2>New staff account</h2>
+            <form class="form-grid" th:action="@{/admin/staff}" th:object="${form}" method="post" novalidate>
+                <th:block th:replace="~{fragments/layout :: formErrors}"></th:block>
+                <div class="field" th:classappend="${#fields.hasErrors('username')} ? 'has-error'">
+                    <label for="username">Username (e.g. staff ID)</label>
+                    <input type="text" th:field="*{username}">
+                    <span class="field-error" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></span>
+                </div>
+                <div class="field" th:classappend="${#fields.hasErrors('fullName')} ? 'has-error'">
+                    <label for="fullName">Full name</label>
+                    <input type="text" th:field="*{fullName}" placeholder="Dr. A. Okafor">
+                    <span class="field-error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></span>
+                </div>
+                <div class="field">
+                    <label for="role">Role</label>
+                    <select th:field="*{role}">
+                        <option th:each="r : ${roles}" th:value="${r}" th:text="${#strings.capitalize(#strings.toLowerCase(r.name()))}"></option>
+                    </select>
+                </div>
+                <button class="btn btn-primary" type="submit">Create account</button>
+            </form>
+        </div>
+        <div class="card">
+            <h2>Reset a password</h2>
+            <p class="small muted">Works for students and staff. They get a temporary password and must change it at their next sign-in.</p>
+            <form class="form-grid" th:action="@{/admin/reset-password}" method="post" data-confirm="Reset this person's password?">
+                <div class="field">
+                    <label for="resetUsername">Matric number or username</label>
+                    <input type="text" id="resetUsername" name="username" required>
+                </div>
+                <button class="btn" type="submit">Reset password</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Staff</h2>
+        <div class="table-wrap">
+            <table class="data">
+                <thead><tr><th>Username</th><th>Name</th><th>Role</th><th>Status</th></tr></thead>
+                <tbody>
+                <tr th:each="u : ${staff}">
+                    <td class="mono" th:text="${u.username}"></td>
+                    <td th:text="${u.fullName}"></td>
+                    <td th:text="${#strings.capitalize(#strings.toLowerCase(u.role.name()))}"></td>
+                    <td><span class="badge badge-warn" th:if="${u.mustChangePassword}">Has not signed in yet</span>
+                        <span class="badge badge-ok" th:unless="${u.mustChangePassword}">Active</span></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

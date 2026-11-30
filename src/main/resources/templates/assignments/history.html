@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<!-- A table of someone's attempts at an assignment, newest first. -->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="history(history)" class="card">
+    <h2>Your attempts</h2>
+    <p class="empty" th:if="${#lists.isEmpty(history)}">Nothing yet. Write your code above and run the sample tests.</p>
+    <div class="table-wrap" th:unless="${#lists.isEmpty(history)}">
+        <table class="data">
+            <thead><tr><th>When</th><th>Type</th><th>Result</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="s : ${history}">
+                <td>
+                    <span th:text="${@dates.brief(s.submittedAt)}"></span>
+                    <span class="badge badge-warn" th:if="${s.late}">Late</span>
+                </td>
+                <td>
+                    <span class="badge" th:if="${s.practice}">Practice run</span>
+                    <span class="badge badge-primary" th:unless="${s.practice}">Submission</span>
+                </td>
+                <td>
+                    <span class="badge badge-info" th:unless="${s.status.finished}" th:text="${s.status.label()}"></span>
+                    <span th:if="${s.status.name() == 'GRADED'}" th:class="${s.testsPassed == s.testsTotal} ? 'badge badge-ok' : 'badge badge-bad'"
+                          th:text="${s.testsPassed} + ' of ' + ${s.testsTotal} + ' tests' + (${s.practice} ? '' : ' · ' + ${s.score} + '/' + ${s.maxScore})"></span>
+                    <span class="badge badge-bad" th:if="${s.status.finished and s.status.name() != 'GRADED'}" th:text="${s.status.label()}"></span>
+                </td>
+                <td class="right"><a th:href="@{/submissions/{id}(id=${s.id})}">Details</a></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

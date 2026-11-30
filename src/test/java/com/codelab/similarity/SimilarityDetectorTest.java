@@ -187,7 +187,7 @@ class SimilarityDetectorTest {
                     + bodies.get(i) + "\n}\n}\n"));
         }
 
-        double unfiltered = new SimilarityDetector(12, 6, 1.0).analyze(sources, null).matches().get(0).score();
+        double unfiltered = new SimilarityDetector(12, 6, 1.0, 20).analyze(sources, null).matches().get(0).score();
         List<Match> filtered = detector.analyze(sources, null).matches();
 
         assertThat(unfiltered).isGreaterThan(0.5);
@@ -209,6 +209,37 @@ class SimilarityDetectorTest {
         assertThat(biggest.secondEnd()).isGreaterThanOrEqualTo(15);
         assertThat(detail.blockForFirstLine(10)).isEqualTo(1);
         assertThat(report.detail("ada", "nobody")).isEmpty();
+    }
+
+    @Test
+    void shortCoincidencesAreNotReported() {
+        // Both students happen to write the same main signature with "throws", nothing more.
+        String one = """
+                import java.io.*;
+                public class Main {
+                    public static void main(String[] args) throws IOException {
+                        BufferedReader r = new BufferedReader(new InputStreamReader(System.in));
+                        System.out.println(r.readLine().length());
+                    }
+                }
+                """;
+        String two = """
+                import java.util.Scanner;
+                public class Main {
+                    public static void main(String[] args) throws Exception {
+                        int total = 0;
+                        Scanner in = new Scanner(System.in);
+                        while (in.hasNextInt()) {
+                            total += in.nextInt();
+                        }
+                        System.out.println(total);
+                    }
+                }
+                """;
+        SimilarityReport report = detector.analyze(List.of(
+                new SimilarityDetector.Source("one", one), new SimilarityDetector.Source("two", two)), null);
+
+        assertThat(report.matches()).isEmpty();
     }
 
     @Test

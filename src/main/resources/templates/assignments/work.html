@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${assignment.title})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<main class="container" th:with="closed=${@dates.isPast(assignment.dueAt)}, canSubmit=${!closed or assignment.allowLate}">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a th:href="@{/}">Dashboard</a><span aria-hidden="true">/</span>
+        <a th:href="@{/courses/{id}(id=${assignment.course.id})}" th:text="${assignment.course.code}"></a><span aria-hidden="true">/</span>
+        <span th:text="${assignment.title}"></span>
+    </nav>
+    <th:block th:replace="~{fragments/layout :: flash}"></th:block>
+
+    <div class="page-header">
+        <div>
+            <h1 th:text="${assignment.title}">Assignment</h1>
+            <p class="subtitle">
+                Due <strong th:text="${@dates.format(assignment.dueAt)}"></strong>
+                (<span th:text="${@dates.relative(assignment.dueAt)}"></span>)
+                · <span th:text="${assignment.maxScore} + ' marks'"></span>
+            </p>
+        </div>
+        <div class="actions">
+            <span class="badge badge-ok" th:unless="${closed}">Open</span>
+            <span class="badge badge-warn" th:if="${closed and assignment.allowLate}">Closed · late submissions accepted</span>
+            <span class="badge badge-bad" th:if="${closed and !assignment.allowLate}">Closed</span>
+        </div>
+    </div>
+
+    <div class="alert alert-warn" th:if="${closed and !assignment.allowLate}">
+        The deadline has passed, so new submissions are closed. You can still practise with the sample tests.
+    </div>
+
+    <div class="grid grid-2">
+        <div class="card">
+            <h2>Instructions</h2>
+            <div class="instructions" th:text="${assignment.instructions}">Instructions</div>
+            <p class="muted" th:if="${#strings.isEmpty(assignment.instructions)}">No written instructions. See the examples.</p>
+        </div>
+        <div class="card">
+            <h2>Examples</h2>
+            <p class="small muted">Your program reads the input (for example with <span class="mono">Scanner</span>) and must print exactly the output shown.
+                More hidden tests are used when you submit.</p>
+            <div th:each="test : ${assignment.sampleTests}" class="mt">
+                <h3 th:text="${test.name}">Example</h3>
+                <div class="io-grid">
+                    <div><span class="label">Input</span><pre class="light" th:text="${test.input}"></pre><span class="empty-io" th:if="${#strings.isEmpty(test.input)}">(no input)</span></div>
+                    <div><span class="label">Expected output</span><pre class="light" th:text="${test.expectedOutput}"></pre></div>
+                </div>
+            </div>
+            <p class="muted" th:if="${#lists.isEmpty(assignment.sampleTests)}">This assignment has only hidden tests.</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Your code</h2>
+        <p class="small muted">"Run sample tests" is practice and is not graded. "Submit for grading" runs every test; your latest submission counts.</p>
+        <form th:replace="~{assignments/editor :: editor(${assignment}, ${draft}, ${canSubmit}, false)}"></form>
+    </div>
+
+    <div th:replace="~{assignments/history :: history(${history})}"></div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

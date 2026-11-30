@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('New course')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<main class="container container-medium">
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><a th:href="@{/}">Dashboard</a><span aria-hidden="true">/</span>New course</nav>
+    <div class="card">
+        <h1>New course</h1>
+        <p class="muted">After creating the course you will get a join code to share with your students.</p>
+        <form class="form-grid" th:action="@{/courses}" th:object="${form}" method="post" novalidate>
+            <th:block th:replace="~{fragments/layout :: formErrors}"></th:block>
+            <div class="form-row">
+                <div class="field" th:classappend="${#fields.hasErrors('code')} ? 'has-error'">
+                    <label for="code">Course code</label>
+                    <input type="text" th:field="*{code}" placeholder="CSC 201">
+                    <span class="field-error" th:if="${#fields.hasErrors('code')}" th:errors="*{code}"></span>
+                </div>
+                <div class="field" th:classappend="${#fields.hasErrors('academicSession')} ? 'has-error'">
+                    <label for="academicSession">Session</label>
+                    <input type="text" th:field="*{academicSession}" placeholder="2026/2027">
+                    <span class="field-error" th:if="${#fields.hasErrors('academicSession')}" th:errors="*{academicSession}"></span>
+                </div>
+            </div>
+            <div class="field" th:classappend="${#fields.hasErrors('title')} ? 'has-error'">
+                <label for="title">Course title</label>
+                <input type="text" th:field="*{title}" placeholder="Computer Programming I">
+                <span class="field-error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></span>
+            </div>
+            <div class="actions">
+                <button class="btn btn-primary" type="submit">Create course</button>
+                <a class="btn" th:href="@{/}">Cancel</a>
+            </div>
+        </form>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<!--
+  One test case row on the assignment form. It is used for every existing test, and once more
+  inside a <template> element that the JavaScript copies when "Add a test" is clicked.
+  Field names follow Spring's list binding: tests[0].name, tests[0].points, ...
+-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<!-- The template copy is drawn with test = null, so every error lookup first checks test != null. -->
+<body>
+<div th:fragment="row(index, test)" class="test-row" data-test-row>
+    <div class="test-row-head">
+        <span class="test-number" data-test-number th:text="'#' + ${index + 1}">#1</span>
+        <div class="field" th:classappend="${test != null and #fields.hasErrors('tests[__${index}__].name')} ? 'has-error'">
+            <label data-for="name" th:for="|tests${index}.name|">Name</label>
+            <input type="text" maxlength="100" data-field="name" th:id="|tests${index}.name|" th:name="|tests[${index}].name|"
+                   th:value="${test != null ? test.name : 'New test'}">
+            <span class="field-error" th:if="${test != null and #fields.hasErrors('tests[__${index}__].name')}" th:errors="*{tests[__${index}__].name}"></span>
+        </div>
+        <div class="field field-points" th:classappend="${test != null and #fields.hasErrors('tests[__${index}__].points')} ? 'has-error'">
+            <label data-for="points" th:for="|tests${index}.points|">Points</label>
+            <input type="number" min="0" max="100" data-field="points" th:id="|tests${index}.points|" th:name="|tests[${index}].points|"
+                   th:value="${test != null ? test.points : 1}">
+        </div>
+        <label class="checkbox" title="Hidden tests only run on real submissions, so students cannot see their answers.">
+            <input type="checkbox" value="true" data-field="hidden" th:id="|tests${index}.hidden|" th:name="|tests[${index}].hidden|"
+                   th:checked="${test != null ? test.hidden : true}">
+            Hidden
+        </label>
+        <input type="hidden" value="on" data-field="_hidden" th:name="|_tests[${index}].hidden|">
+        <button class="btn btn-small btn-danger" type="button" data-remove-test>Remove</button>
+    </div>
+    <div class="io-grid">
+        <div class="field">
+            <label data-for="input" th:for="|tests${index}.input|">Input (what the program reads)</label>
+            <textarea class="mono-input" rows="4" spellcheck="false" data-field="input" th:id="|tests${index}.input|"
+                      th:name="|tests[${index}].input|" th:text="${test != null ? test.input : ''}"></textarea>
+        </div>
+        <div class="field">
+            <label data-for="expectedOutput" th:for="|tests${index}.expectedOutput|">Expected output (what it should print)</label>
+            <textarea class="mono-input" rows="4" spellcheck="false" data-field="expectedOutput" th:id="|tests${index}.expectedOutput|"
+                      th:name="|tests[${index}].expectedOutput|" th:text="${test != null ? test.expectedOutput : ''}"></textarea>
+        </div>
+    </div>
+</div>
+</body>
+</html>

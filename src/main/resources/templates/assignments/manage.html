@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${assignment.title})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<main class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a th:href="@{/}">Dashboard</a><span aria-hidden="true">/</span>
+        <a th:href="@{/courses/{id}(id=${assignment.course.id})}" th:text="${assignment.course.code}"></a><span aria-hidden="true">/</span>
+        <span th:text="${assignment.title}"></span>
+    </nav>
+    <th:block th:replace="~{fragments/layout :: flash}"></th:block>
+
+    <div class="page-header">
+        <div>
+            <h1 th:text="${assignment.title}">Assignment</h1>
+            <p class="subtitle">
+                <span class="badge" th:unless="${assignment.published}">Draft: students cannot see it</span>
+                <span class="badge badge-ok" th:if="${assignment.published}">Published</span>
+                Due <span th:text="${@dates.format(assignment.dueAt)}"></span> (<span th:text="${@dates.relative(assignment.dueAt)}"></span>)
+            </p>
+        </div>
+        <div class="actions">
+            <a class="btn" th:href="@{/assignments/{id}/edit(id=${assignment.id})}">Edit</a>
+            <form class="inline" th:action="@{/assignments/{id}/publish(id=${assignment.id})}" method="post">
+                <input type="hidden" name="published" th:value="${!assignment.published}">
+                <button class="btn btn-primary" type="submit" th:text="${assignment.published} ? 'Unpublish' : 'Publish'">Publish</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="grid grid-2">
+        <div class="card">
+            <h2>Results</h2>
+            <p class="muted small">See every student's latest score, export grades for the portal, and check for copying.</p>
+            <div class="actions">
+                <a class="btn btn-primary" th:href="@{/assignments/{id}/gradebook(id=${assignment.id})}">Gradebook</a>
+                <a class="btn" th:href="@{/assignments/{id}/similarity(id=${assignment.id})}">Similarity check</a>
+                <a class="btn" th:href="@{/assignments/{id}/grades.csv(id=${assignment.id})}">Download grades (CSV)</a>
+            </div>
+        </div>
+        <div class="card">
+            <h2>Settings</h2>
+            <table class="data">
+                <tbody>
+                <tr><th scope="row">Marks</th><td th:text="${assignment.maxScore}"></td></tr>
+                <tr><th scope="row">Time limit</th><td th:text="${assignment.timeLimit.toMillis() / 1000.0} + ' seconds per test'"></td></tr>
+                <tr><th scope="row">Output check</th><td th:text="${assignment.comparisonMode.label()}"></td></tr>
+                <tr><th scope="row">Late work</th><td th:text="${assignment.allowLate} ? 'Accepted, marked late' : 'Not accepted'"></td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h2 th:text="'Tests (' + ${#lists.size(assignment.tests)} + ')'">Tests</h2>
+            <a class="btn btn-small" th:href="@{/assignments/{id}/edit(id=${assignment.id})}">Edit tests</a>
+        </div>
+        <div class="table-wrap">
+            <table class="data">
+                <thead><tr><th>#</th><th>Name</th><th>Type</th><th>Points</th><th>Input</th><th>Expected output</th></tr></thead>
+                <tbody>
+                <tr th:each="t : ${assignment.tests}">
+                    <td th:text="${t.position}"></td>
+                    <td th:text="${t.name}"></td>
+                    <td><span class="badge" th:classappend="${t.hidden} ? '' : 'badge-info'" th:text="${t.hidden} ? 'Hidden' : 'Sample'"></span></td>
+                    <td th:text="${t.points}"></td>
+                    <td class="mono small" th:text="${#strings.abbreviate(t.input, 40)}"></td>
+                    <td class="mono small" th:text="${#strings.abbreviate(t.expectedOutput, 40)}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <form class="mt" th:action="@{/assignments/{id}/regrade(id=${assignment.id})}" method="post"
+              data-confirm="Re-grade every student's latest submission with the current tests?">
+            <button class="btn btn-small" type="submit">Re-grade all submissions</button>
+            <span class="small muted">Use this after fixing a test that was wrong.</span>
+        </form>
+    </div>
+
+    <div class="card">
+        <h2>Check your tests with a model answer</h2>
+        <p class="small muted">Paste your own solution and run <strong>all</strong> tests, hidden ones included. If your answer does not pass,
+            a test is probably wrong. These runs are never graded.</p>
+        <form th:replace="~{assignments/editor :: editor(${assignment}, ${draft}, true, true)}"></form>
+    </div>
+
+    <div th:replace="~{assignments/history :: history(${history})}"></div>
+
+    <div class="card">
+        <h2>Instructions as students see them</h2>
+        <div class="instructions" th:text="${assignment.instructions}"></div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

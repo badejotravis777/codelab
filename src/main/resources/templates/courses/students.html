@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Students')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<main class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a th:href="@{/}">Dashboard</a><span aria-hidden="true">/</span>
+        <a th:href="@{/courses/{id}(id=${course.id})}" th:text="${course.code}"></a><span aria-hidden="true">/</span>Students
+    </nav>
+    <div class="page-header">
+        <div>
+            <h1 th:text="'Students in ' + ${course.code}">Students</h1>
+            <p class="subtitle" th:text="${#lists.size(students)} + ' enrolled'"></p>
+        </div>
+    </div>
+    <div class="card">
+        <div class="empty" th:if="${#lists.isEmpty(students)}">
+            <strong>No students yet.</strong>
+            <span th:text="'Share the join code ' + ${course.joinCode} + ' with your class.'"></span>
+        </div>
+        <th:block th:unless="${#lists.isEmpty(students)}">
+            <div class="field">
+                <label for="filter">Search</label>
+                <input type="text" id="filter" data-filter-table="students" placeholder="Matric number or name">
+            </div>
+            <div class="table-wrap mt">
+                <table class="data" id="students">
+                    <thead><tr><th>Matric number</th><th>Name</th></tr></thead>
+                    <tbody>
+                    <tr th:each="s : ${students}">
+                        <td class="mono" th:text="${s.username}"></td>
+                        <td th:text="${s.fullName}"></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </th:block>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

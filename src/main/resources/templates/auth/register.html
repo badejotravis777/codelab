@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Create your account')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<main class="container container-narrow">
+    <div class="card auth-card">
+        <h1>Create your student account</h1>
+        <p class="muted">You need the course join code your lecturer shared in class.</p>
+
+        <!-- th:object binds the form to the "form" object; *{field} then means form.field. -->
+        <form class="form-grid" th:action="@{/register}" th:object="${form}" method="post" novalidate>
+            <th:block th:replace="~{fragments/layout :: formErrors}"></th:block>
+
+            <div class="field" th:classappend="${#fields.hasErrors('joinCode')} ? 'has-error'">
+                <label for="joinCode">Course join code</label>
+                <input type="text" th:field="*{joinCode}" autocapitalize="characters" autocomplete="off" placeholder="e.g. K7QX2M">
+                <span class="field-error" th:if="${#fields.hasErrors('joinCode')}" th:errors="*{joinCode}"></span>
+            </div>
+            <div class="field" th:classappend="${#fields.hasErrors('matricNumber')} ? 'has-error'">
+                <label for="matricNumber">Matric number</label>
+                <input type="text" th:field="*{matricNumber}" autocomplete="username" autocapitalize="characters">
+                <span class="help">This is your username for signing in.</span>
+                <span class="field-error" th:if="${#fields.hasErrors('matricNumber')}" th:errors="*{matricNumber}"></span>
+            </div>
+            <div class="field" th:classappend="${#fields.hasErrors('fullName')} ? 'has-error'">
+                <label for="fullName">Full name</label>
+                <input type="text" th:field="*{fullName}" autocomplete="name">
+                <span class="field-error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></span>
+            </div>
+            <div class="field" th:classappend="${#fields.hasErrors('password')} ? 'has-error'">
+                <label for="password">Password</label>
+                <input type="password" th:field="*{password}" autocomplete="new-password">
+                <span class="help">At least 8 characters.</span>
+                <span class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></span>
+            </div>
+            <div class="field" th:classappend="${#fields.hasErrors('confirmPassword')} ? 'has-error'">
+                <label for="confirmPassword">Type the password again</label>
+                <input type="password" th:field="*{confirmPassword}" autocomplete="new-password">
+                <span class="field-error" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></span>
+            </div>
+            <button class="btn btn-primary btn-block" type="submit">Create account</button>
+        </form>
+        <p class="mt small muted">Already have an account? <a th:href="@{/login}">Sign in</a>.</p>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

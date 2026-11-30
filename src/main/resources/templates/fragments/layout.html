@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<!--
+  Shared pieces of every page. Other templates pull them in with
+  th:replace="~{fragments/layout :: head('Page title')}" and so on, so the header,
+  styles and footer are written once.
+-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' · CodeLab'">CodeLab</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <script th:src="@{/js/app.js}" defer></script>
+</head>
+<body>
+
+<header th:fragment="topbar" class="topbar">
+    <div class="topbar-inner">
+        <a class="brand" th:href="@{/}"><span class="brand-mark" aria-hidden="true">{ }</span> CodeLab</a>
+        <span class="brand-institution" th:if="${institution != 'CodeLab'}" th:text="${institution}"></span>
+        <nav class="topnav" th:if="${me != null}" aria-label="Main">
+            <a th:href="@{/}">Dashboard</a>
+            <a th:if="${me.admin}" th:href="@{/admin}">Admin</a>
+            <a th:href="@{/account/password}">Change password</a>
+            <span class="who">
+                <span th:text="${me.fullName()}">Name</span>
+                <span class="role" th:text="${#strings.capitalize(#strings.toLowerCase(me.role().name()))}">Role</span>
+            </span>
+            <form class="inline" th:action="@{/logout}" method="post">
+                <button class="link-button" type="submit">Sign out</button>
+            </form>
+        </nav>
+    </div>
+</header>
+
+<th:block th:fragment="flash">
+    <div class="alert alert-success" role="status" th:if="${flashSuccess}" th:text="${flashSuccess}"></div>
+    <div class="alert alert-error" role="alert" th:if="${flashError}" th:text="${flashError}"></div>
+</th:block>
+
+<!-- Global form errors (ones not tied to a single field), e.g. "That join code does not match any course". -->
+<th:block th:fragment="formErrors">
+    <div class="alert alert-error" role="alert" th:if="${#fields.hasGlobalErrors()}">
+        <p th:each="error : ${#fields.globalErrors()}" th:text="${error}"></p>
+    </div>
+</th:block>
+
+<footer th:fragment="footer" class="footer">
+    <span th:text="${institution}">CodeLab</span> · CodeLab: write code, get feedback, learn faster.
+</footer>
+
+</body>
+</html>

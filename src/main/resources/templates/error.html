@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Something went wrong')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<main class="container container-medium">
+    <div class="card empty">
+        <strong>Something went wrong</strong>
+        <p>The problem has been logged. Please go back and try again. If it keeps happening, tell the CodeLab administrator.</p>
+        <p class="small muted" th:if="${status}" th:text="'Error code ' + ${status}"></p>
+        <a class="btn btn-primary" th:href="@{/}">Go to your dashboard</a>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

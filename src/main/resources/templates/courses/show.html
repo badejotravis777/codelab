@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${course.code})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<main class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><a th:href="@{/}">Dashboard</a><span aria-hidden="true">/</span><span th:text="${course.code}"></span></nav>
+    <th:block th:replace="~{fragments/layout :: flash}"></th:block>
+
+    <div class="page-header">
+        <div>
+            <span class="course-code" th:text="${course.code}">CSC 201</span>
+            <h1 th:text="${course.title}">Computer Programming I</h1>
+            <p class="subtitle" th:text="${course.academicSession} + ' · Lecturer: ' + ${course.lecturer.fullName}"></p>
+        </div>
+        <div class="actions" th:if="${manage}">
+            <a class="btn" th:href="@{/courses/{id}/students(id=${course.id})}" th:text="'Students (' + ${studentCount} + ')'">Students</a>
+            <a class="btn btn-primary" th:href="@{/courses/{id}/assignments/new(id=${course.id})}">New assignment</a>
+        </div>
+    </div>
+
+    <div class="card" th:if="${manage}">
+        <div class="card-header">
+            <div>
+                <h2>Join code</h2>
+                <p class="muted small">Students enter this when they create their account, or on their dashboard.</p>
+            </div>
+            <div class="actions">
+                <span class="join-code" th:text="${course.joinCode}">K7QX2M</span>
+                <button class="btn btn-small" type="button" th:attr="data-copy=${course.joinCode}">Copy</button>
+                <form class="inline" th:action="@{/courses/{id}/join-code(id=${course.id})}" method="post"
+                      data-confirm="Create a new join code? The current code will stop working.">
+                    <button class="btn btn-small" type="submit">New code</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Assignments</h2>
+        <div class="empty" th:if="${#lists.isEmpty(assignments)}">
+            <strong th:text="${manage} ? 'No assignments yet.' : 'No assignments have been published yet.'"></strong>
+            <span th:if="${manage}">Create one to get started. It stays a draft until you publish it.</span>
+        </div>
+        <div class="table-wrap" th:unless="${#lists.isEmpty(assignments)}">
+            <table class="data">
+                <thead>
+                <tr>
+                    <th>Assignment</th>
+                    <th>Deadline</th>
+                    <th th:if="${manage}">Status</th>
+                    <th th:unless="${manage}">Your result</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="a : ${assignments}">
+                    <td><a th:href="@{/assignments/{id}(id=${a.id})}" th:text="${a.title}">Title</a></td>
+                    <td>
+                        <span th:text="${@dates.format(a.dueAt)}"></span><br>
+                        <span class="small muted" th:text="${@dates.relative(a.dueAt)}"></span>
+                    </td>
+                    <td th:if="${manage}">
+                        <span class="badge" th:unless="${a.published}">Draft</span>
+                        <span class="badge badge-ok" th:if="${a.published and !@dates.isPast(a.dueAt)}">Open</span>
+                        <span class="badge badge-warn" th:if="${a.published and @dates.isPast(a.dueAt)}">Closed</span>
+                    </td>
+                    <td th:unless="${manage}" th:with="mine=${latest.get(a.id)}">
+                        <span class="badge" th:if="${mine == null and !@dates.isPast(a.dueAt)}">Not submitted</span>
+                        <span class="badge badge-bad" th:if="${mine == null and @dates.isPast(a.dueAt)}">Missed</span>
+                        <th:block th:if="${mine != null}">
+                            <span class="badge badge-info" th:unless="${mine.status.finished}">Being graded</span>
+                            <span th:if="${mine.status.finished}"
+                                  th:class="${mine.percent >= 50} ? 'badge badge-ok' : 'badge badge-bad'"
+                                  th:text="${mine.score} + ' / ' + ${mine.maxScore}"></span>
+                        </th:block>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

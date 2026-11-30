@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<!-- The code editor and its buttons, shared by the student page and the lecturer's "check your tests" panel. -->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<form th:fragment="editor(assignment, draft, canSubmit, lecturer)" th:action="@{/assignments/{id}/submissions(id=${assignment.id})}" method="post">
+    <div class="editor" data-editor>
+        <div class="gutter" aria-hidden="true"></div>
+        <textarea id="source" name="source" spellcheck="false" wrap="off" autocapitalize="off" autocomplete="off"
+                  aria-label="Your Java code" th:text="${draft}"></textarea>
+    </div>
+    <div class="editor-bar">
+        <div class="actions">
+            <button class="btn" type="submit" name="practice" value="true" data-shortcut
+                    th:text="${lecturer} ? 'Run all tests' : 'Run sample tests'">Run sample tests</button>
+            <button class="btn btn-primary" type="submit" name="practice" value="false" th:unless="${lecturer}" th:disabled="${!canSubmit}">Submit for grading</button>
+            <label class="btn">
+                Load .java file
+                <input class="sr-only" type="file" accept=".java,text/plain" data-load-file="source">
+            </label>
+        </div>
+        <span class="small muted"><span class="kbd">Tab</span> indents · <span class="kbd">Ctrl</span>+<span class="kbd">Enter</span> runs the tests · <span class="kbd">Esc</span> then <span class="kbd">Tab</span> leaves the editor</span>
+    </div>
+</form>
+</body>
+</html>

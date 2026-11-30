@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Dashboard')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<main class="container">
+    <th:block th:replace="~{fragments/layout :: flash}"></th:block>
+
+    <div class="page-header">
+        <div>
+            <h1 th:text="'Welcome, ' + ${me.fullName()}">Welcome</h1>
+            <p class="subtitle" th:text="${me.student} ? 'Your courses and assignments.' : 'The courses you teach.'"></p>
+        </div>
+        <div class="actions" th:if="${me.staff}">
+            <a class="btn btn-primary" th:href="@{/courses/new}">New course</a>
+        </div>
+    </div>
+
+    <div class="card" th:if="${me.student}">
+        <h2>Join a course</h2>
+        <form class="join-form" th:action="@{/courses/join}" method="post">
+            <label class="sr-only" for="joinCode">Join code</label>
+            <input type="text" id="joinCode" name="joinCode" placeholder="Join code" autocomplete="off" required maxlength="12">
+            <button class="btn btn-primary" type="submit">Join</button>
+        </form>
+        <p class="small muted mt">Your lecturer gives each course a six-letter join code.</p>
+    </div>
+
+    <div class="card empty" th:if="${#lists.isEmpty(courses)}">
+        <strong th:text="${me.student} ? 'You have not joined any courses yet.' : 'You have no courses yet.'"></strong>
+        <span th:text="${me.student} ? 'Enter a join code above to get started.' : 'Create one, then share its join code with your class.'"></span>
+    </div>
+
+    <div class="grid grid-cards" th:unless="${#lists.isEmpty(courses)}">
+        <a class="card course-card" th:each="summary : ${courses}" th:href="@{/courses/{id}(id=${summary.course().id})}">
+            <span class="course-code" th:text="${summary.course().code}">CSC 201</span>
+            <span class="course-title" th:text="${summary.course().title}">Computer Programming I</span>
+            <span class="course-meta">
+                <span th:text="${summary.course().academicSession}">2026/2027</span>
+                <span th:text="${summary.assignments()} + ' assignment' + (${summary.assignments()} == 1 ? '' : 's')"></span>
+                <span th:if="${me.staff}" th:text="${summary.students()} + ' student' + (${summary.students()} == 1 ? '' : 's')"></span>
+            </span>
+            <span class="course-meta" th:if="${me.staff}">Join code <span class="mono" th:text="${summary.course().joinCode}"></span></span>
+            <span class="course-meta" th:if="${me.student}" th:text="'Lecturer: ' + ${summary.course().lecturer.fullName}"></span>
+        </a>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

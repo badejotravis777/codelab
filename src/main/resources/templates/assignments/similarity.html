@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Similarity check')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<main class="container" th:with="assignment=${overview.assignment()}">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a th:href="@{/}">Dashboard</a><span aria-hidden="true">/</span>
+        <a th:href="@{/courses/{id}(id=${assignment.course.id})}" th:text="${assignment.course.code}"></a><span aria-hidden="true">/</span>
+        <a th:href="@{/assignments/{id}(id=${assignment.id})}" th:text="${assignment.title}"></a><span aria-hidden="true">/</span>Similarity
+    </nav>
+
+    <div class="page-header">
+        <div>
+            <h1>Similarity check</h1>
+            <p class="subtitle" th:text="'Compared the latest submission of ' + ${overview.compared()} + ' student' + (${overview.compared()} == 1 ? '' : 's') + ', pair by pair.'"></p>
+        </div>
+    </div>
+
+    <div class="alert alert-info">
+        <p><strong>A high score is a reason to look closer, not proof of copying.</strong> Short exercises often have only a few sensible solutions.
+            CodeLab ignores your starter code and code that most of the class shares, and it sees through renamed variables, changed comments and reformatting.
+            Always open the comparison and, if needed, talk to the students before taking action.</p>
+    </div>
+
+    <div class="card" th:unless="${#lists.isEmpty(overview.identicalGroups())}">
+        <h2>Identical submissions</h2>
+        <p class="small muted">These submissions are the same once names, text, spacing and comments are ignored.</p>
+        <div th:each="group : ${overview.identicalGroups()}" class="mt">
+            <span class="badge badge-bad" th:text="${#lists.size(group)} + ' students'"></span>
+            <span th:each="s, i : ${group}"><span th:text="${s.student.fullName} + ' (' + ${s.student.username} + ')'"></span><span th:unless="${i.last}">, </span></span>
+            <a class="small" th:if="${#lists.size(group) >= 2}"
+               th:href="@{/assignments/{id}/similarity/compare(id=${assignment.id}, first=${group[0].id}, second=${group[1].id})}">Compare the first two</a>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Most similar pairs</h2>
+        <div class="empty" th:if="${#lists.isEmpty(overview.pairs())}">
+            <strong>No pairs share a notable amount of code.</strong>
+            <span th:if="${overview.compared() < 2}">At least two students need to submit before anything can be compared.</span>
+        </div>
+        <div class="table-wrap" th:unless="${#lists.isEmpty(overview.pairs())}">
+            <table class="data">
+                <thead><tr><th>Student</th><th>Student</th><th>Shared code</th><th>Level</th><th></th></tr></thead>
+                <tbody>
+                <tr th:each="pair : ${overview.pairs()}" th:with="m=${pair.match()}">
+                    <td><span th:text="${pair.first().student.fullName}"></span><br><span class="small muted mono" th:text="${pair.first().student.username}"></span></td>
+                    <td><span th:text="${pair.second().student.fullName}"></span><br><span class="small muted mono" th:text="${pair.second().student.username}"></span></td>
+                    <td>
+                        <div class="meter">
+                            <span class="bar-track"><span class="bar-fill" th:classappend="'level-' + ${m.level()}" th:attr="data-width=${m.percent()}"></span></span>
+                            <strong th:text="${m.percent()} + '%'"></strong>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="badge badge-bad" th:if="${m.level().name() == 'HIGH'}">High</span>
+                        <span class="badge badge-warn" th:if="${m.level().name() == 'MEDIUM'}">Medium</span>
+                        <span class="badge" th:if="${m.level().name() == 'LOW'}">Low</span>
+                    </td>
+                    <td class="right"><a class="btn btn-small" th:href="@{/assignments/{id}/similarity/compare(id=${assignment.id}, first=${pair.first().id}, second=${pair.second().id})}">Compare</a></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

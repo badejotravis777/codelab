@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Gradebook')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<main class="container" th:with="assignment=${gradebook.assignment()}">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a th:href="@{/}">Dashboard</a><span aria-hidden="true">/</span>
+        <a th:href="@{/courses/{id}(id=${assignment.course.id})}" th:text="${assignment.course.code}"></a><span aria-hidden="true">/</span>
+        <a th:href="@{/assignments/{id}(id=${assignment.id})}" th:text="${assignment.title}"></a><span aria-hidden="true">/</span>Gradebook
+    </nav>
+    <th:block th:replace="~{fragments/layout :: flash}"></th:block>
+
+    <div class="page-header">
+        <div>
+            <h1>Gradebook</h1>
+            <p class="subtitle" th:text="${assignment.title} + ' · out of ' + ${assignment.maxScore} + ' marks'"></p>
+        </div>
+        <div class="actions">
+            <a class="btn" th:href="@{/assignments/{id}/similarity(id=${assignment.id})}">Similarity check</a>
+            <a class="btn btn-primary" th:href="@{/assignments/{id}/grades.csv(id=${assignment.id})}">Download CSV</a>
+        </div>
+    </div>
+
+    <div class="stats">
+        <div class="stat"><div class="stat-value" th:text="${#lists.size(gradebook.rows())}">0</div><div class="stat-label">Students</div></div>
+        <div class="stat"><div class="stat-value" th:text="${gradebook.submitted()}">0</div><div class="stat-label">Submitted</div></div>
+        <div class="stat"><div class="stat-value" th:text="${gradebook.notSubmitted()}">0</div><div class="stat-label">Not submitted</div></div>
+        <div class="stat"><div class="stat-value" th:text="${gradebook.submitted() == 0} ? '-' : ${gradebook.averagePercent()} + '%'">0%</div><div class="stat-label">Average score</div></div>
+    </div>
+
+    <div class="card" th:if="${gradebook.submitted() > 0}">
+        <h2>Score distribution</h2>
+        <div class="bars">
+            <div class="bar-row" th:each="band : ${gradebook.bands()}">
+                <span th:text="${band.label()}"></span>
+                <span class="bar-track"><span class="bar-fill" th:attr="data-width=${band.percentOfClass()}"></span></span>
+                <span class="small muted" th:text="${band.count()} + ' student' + (${band.count()} == 1 ? '' : 's')"></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h2>Students</h2>
+            <input type="text" class="small" data-filter-table="gradebook" placeholder="Search matric number or name" aria-label="Search students">
+        </div>
+        <div class="empty" th:if="${#lists.isEmpty(gradebook.rows())}"><strong>No students have joined this course yet.</strong></div>
+        <div class="table-wrap" th:unless="${#lists.isEmpty(gradebook.rows())}">
+            <table class="data" id="gradebook">
+                <thead><tr><th>Matric number</th><th>Name</th><th>Score</th><th>Tests</th><th>Submitted</th><th>Attempts</th><th></th></tr></thead>
+                <tbody>
+                <tr th:each="row : ${gradebook.rows()}" th:with="s=${row.latest()}">
+                    <td class="mono" th:text="${row.student().username}"></td>
+                    <td th:text="${row.student().fullName}"></td>
+                    <td>
+                        <span class="badge" th:unless="${row.submitted()}">Not submitted</span>
+                        <th:block th:if="${row.submitted()}">
+                            <span class="badge badge-info" th:unless="${s.status.finished}" th:text="${s.status.label()}"></span>
+                            <strong th:if="${s.status.finished}" th:text="${s.score} + ' / ' + ${s.maxScore}"></strong>
+                            <span class="small muted" th:if="${s.status.finished}" th:text="'(' + ${s.percent} + '%)'"></span>
+                            <span class="badge badge-bad" th:if="${s.status.finished and s.status.name() != 'GRADED'}" th:text="${s.status.label()}"></span>
+                        </th:block>
+                    </td>
+                    <td th:text="${row.submitted()} ? ${s.testsPassed} + '/' + ${s.testsTotal} : ''"></td>
+                    <td>
+                        <span th:if="${row.submitted()}" th:text="${@dates.brief(s.submittedAt)}"></span>
+                        <span class="badge badge-warn" th:if="${row.submitted() and s.late}">Late</span>
+                    </td>
+                    <td th:text="${row.attempts()}"></td>
+                    <td class="right"><a th:if="${row.submitted()}" th:href="@{/submissions/{id}(id=${s.id})}">View</a></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

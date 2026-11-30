@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('You do not have access to this page')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<main class="container container-medium">
+    <div class="card empty">
+        <strong>You do not have access to this page</strong>
+        <p>This belongs to a course you are not part of, or needs a lecturer or administrator account.</p>
+        <a class="btn btn-primary" th:href="@{/}">Go to your dashboard</a>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Result')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<main class="container" th:with="assignment=${submission.assignment}, status=${submission.status.name()}">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a th:href="@{/}">Dashboard</a><span aria-hidden="true">/</span>
+        <a th:href="@{/courses/{id}(id=${assignment.course.id})}" th:text="${assignment.course.code}"></a><span aria-hidden="true">/</span>
+        <a th:href="@{/assignments/{id}(id=${assignment.id})}" th:text="${assignment.title}"></a><span aria-hidden="true">/</span>Result
+    </nav>
+
+    <div class="page-header">
+        <div>
+            <h1 th:text="${submission.practice} ? 'Practice run' : 'Submission'">Submission</h1>
+            <p class="subtitle">
+                <span th:if="${manage}" th:text="${submission.student.fullName} + ' (' + ${submission.student.username} + ') · '"></span>
+                <span th:text="${@dates.format(submission.submittedAt)}"></span>
+                <span class="badge badge-warn" th:if="${submission.late}">Late</span>
+                <span class="badge" th:if="${submission.samplesOnly}">Sample tests only</span>
+            </p>
+        </div>
+        <div class="actions">
+            <a class="btn" th:href="@{/assignments/{id}(id=${assignment.id})}" th:text="${manage} ? 'Back to assignment' : 'Edit and try again'">Back</a>
+        </div>
+    </div>
+
+    <!-- Still waiting: the script asks the status URL every second or so and reloads when grading is done. -->
+    <div class="card" th:unless="${submission.status.finished}" th:attr="data-poll-status=@{/submissions/{id}/status(id=${submission.id})}">
+        <p><span class="spinner" aria-hidden="true"></span><strong th:text="${submission.status.label()} + '...'"></strong></p>
+        <p class="muted small">This usually takes a few seconds. The page updates by itself.</p>
+    </div>
+
+    <th:block th:if="${submission.status.finished}">
+        <div class="card" th:if="${status == 'GRADED'}">
+            <div class="card-header">
+                <div>
+                    <div class="score-big" th:if="${!submission.practice}">
+                        <span th:text="${submission.score}"></span><small th:text="' / ' + ${submission.maxScore} + ' marks'"></small>
+                    </div>
+                    <div class="score-big" th:if="${submission.practice}">
+                        <span th:text="${submission.testsPassed}"></span><small th:text="' of ' + ${submission.testsTotal} + ' tests passed'"></small>
+                    </div>
+                </div>
+                <span th:class="${submission.testsPassed == submission.testsTotal} ? 'badge badge-ok' : 'badge badge-bad'"
+                      th:text="${submission.testsPassed == submission.testsTotal} ? 'All tests passed' : (${submission.testsTotal - submission.testsPassed} + ' test(s) failed')"></span>
+            </div>
+            <p class="muted small" th:if="${!submission.practice}" th:text="${submission.testsPassed} + ' of ' + ${submission.testsTotal} + ' tests passed (' + ${submission.percent} + '%).'"></p>
+        </div>
+
+        <div class="card" th:if="${status == 'COMPILE_ERROR'}">
+            <h2>Your code did not compile</h2>
+            <p class="muted">Fix the errors below and try again. The line numbers match the editor.</p>
+            <pre class="wrap" th:text="${submission.message}"></pre>
+        </div>
+        <div class="card" th:if="${status == 'REJECTED'}">
+            <h2>This code was not accepted</h2>
+            <p class="muted">For safety, CodeLab programs cannot use files, the network, threads or reflection. Remove the parts below and try again.</p>
+            <pre class="light wrap" th:text="${submission.message}"></pre>
+        </div>
+        <div class="alert alert-error" th:if="${status == 'ERROR'}" th:text="${submission.message}"></div>
+
+        <div class="card" th:unless="${#lists.isEmpty(submission.results)}">
+            <h2>Tests</h2>
+            <div class="results">
+                <div th:each="r : ${submission.results}" class="result" th:classappend="${r.passed} ? 'passed' : 'failed'"
+                     th:with="visible=${!r.hidden or manage}">
+                    <div class="result-head">
+                        <span class="result-name">
+                            <span th:text="${r.position} + '. ' + ${r.testName}"></span>
+                            <span class="badge" th:if="${r.hidden}">Hidden</span>
+                        </span>
+                        <span class="actions">
+                            <span class="small muted" th:text="${r.timeMillis} + ' ms'"></span>
+                            <span class="small muted" th:text="${r.pointsEarned} + '/' + ${r.points} + ' pts'"></span>
+                            <span th:class="${r.passed} ? 'badge badge-ok' : 'badge badge-bad'" th:text="${r.verdict.label()}"></span>
+                        </span>
+                    </div>
+                    <!-- Hints for hidden tests would reveal the expected answer, so students only see the general explanation. -->
+                    <p class="result-hint" th:if="${!r.passed and visible and !#strings.isEmpty(r.hint)}" th:text="${r.hint}"></p>
+                    <p class="result-hint muted" th:if="${!r.passed and !visible}" th:text="${r.verdict.explanation()}"></p>
+                    <p class="result-hint muted small" th:if="${!r.passed and visible and r.verdict.name() != 'WRONG_ANSWER'}" th:text="${r.verdict.explanation()}"></p>
+                    <details th:if="${visible}" th:open="${!r.passed}">
+                        <summary>Input and output</summary>
+                        <div class="io-grid mt">
+                            <div><span class="label">Input</span><pre class="light" th:text="${r.input}"></pre></div>
+                            <div><span class="label">Expected output</span><pre class="light" th:text="${r.expectedOutput}"></pre></div>
+                            <div><span class="label">Your program printed</span><pre class="light" th:text="${r.actualOutput}"></pre>
+                                <span class="empty-io" th:if="${#strings.isEmpty(r.actualOutput)}">(nothing)</span></div>
+                        </div>
+                        <div class="mt" th:unless="${#strings.isEmpty(r.errorOutput)}">
+                            <span class="label">Error output</span>
+                            <pre class="wrap" th:text="${r.errorOutput}"></pre>
+                        </div>
+                    </details>
+                </div>
+            </div>
+        </div>
+    </th:block>
+
+    <div class="card">
+        <details>
+            <summary>Code that was submitted</summary>
+            <pre class="mt" th:text="${submission.sourceCode}"></pre>
+        </details>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

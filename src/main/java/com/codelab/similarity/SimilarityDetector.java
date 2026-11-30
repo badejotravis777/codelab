@@ -38,20 +38,28 @@ public final class SimilarityDetector {
 
     private final Fingerprinter fingerprinter;
     private final double commonFraction;
+    private final int minMatchTokens;
 
     /**
      * @param k              tokens per k-gram; smaller finds shorter matches but more coincidences
      * @param window         winnowing window
      * @param commonFraction fragments found in more than this fraction of programs are ignored
+     * @param minMatchTokens shared runs shorter than this are treated as coincidence. Real copying
+     *                       produces long runs; two students who both wrote
+     *                       {@code public static void main(String[] args) throws IOException {}} do not.
      */
-    public SimilarityDetector(int k, int window, double commonFraction) {
+    public SimilarityDetector(int k, int window, double commonFraction, int minMatchTokens) {
+        if (minMatchTokens < k) {
+            throw new IllegalArgumentException("minMatchTokens must be at least k");
+        }
         this.fingerprinter = new Fingerprinter(k, window);
         this.commonFraction = commonFraction;
+        this.minMatchTokens = minMatchTokens;
     }
 
     /** Defaults that work well for short beginner programs. */
     public static SimilarityDetector withDefaults() {
-        return new SimilarityDetector(12, 6, 0.5);
+        return new SimilarityDetector(12, 6, 0.5, 20);
     }
 
     public SimilarityReport analyze(List<Source> sources, String starterCode) {
@@ -160,6 +168,7 @@ public final class SimilarityDetector {
                 }
             }
         }
+        dropShortRuns(shared);
         int ownTokens = 0;
         int sharedTokens = 0;
         for (int i = 0; i < size; i++) {
@@ -171,6 +180,26 @@ public final class SimilarityDetector {
             }
         }
         return ownTokens == 0 ? 0 : (double) sharedTokens / ownTokens;
+    }
+
+    /** Un-marks every run of consecutive shared tokens that is shorter than {@code minMatchTokens}. */
+    private void dropShortRuns(boolean[] shared) {
+        int i = 0;
+        while (i < shared.length) {
+            if (!shared[i]) {
+                i++;
+                continue;
+            }
+            int start = i;
+            while (i < shared.length && shared[i]) {
+                i++;
+            }
+            if (i - start < minMatchTokens) {
+                for (int j = start; j < i; j++) {
+                    shared[j] = false;
+                }
+            }
+        }
     }
 
     /** Groups the shared k-grams of two programs into numbered regions for side-by-side display. */
@@ -204,6 +233,7 @@ public final class SimilarityDetector {
             }
         }
 
+        regions.removeIf(r -> r[1] - r[0] + k < minMatchTokens);
         regions.sort(Comparator.comparingInt((int[] r) -> r[1] - r[0]).reversed());
         List<MatchDetail.Block> blocks = new ArrayList<>();
         for (int[] r : regions) {

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Compare submissions')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<main class="container" th:with="c=${comparison}, assignment=${comparison.assignment()}, m=${comparison.detail().match()}">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a th:href="@{/}">Dashboard</a><span aria-hidden="true">/</span>
+        <a th:href="@{/assignments/{id}(id=${assignment.id})}" th:text="${assignment.title}"></a><span aria-hidden="true">/</span>
+        <a th:href="@{/assignments/{id}/similarity(id=${assignment.id})}">Similarity</a><span aria-hidden="true">/</span>Compare
+    </nav>
+
+    <div class="page-header">
+        <div>
+            <h1>Side-by-side comparison</h1>
+            <p class="subtitle">Matching colours mark code that is the same apart from names, text, spacing and comments.</p>
+        </div>
+    </div>
+
+    <div class="stats">
+        <div class="stat">
+            <div class="stat-value" th:text="${#numbers.formatDecimal(m.firstShare() * 100, 1, 0)} + '%'"></div>
+            <div class="stat-label">of <span th:text="${c.first().student.fullName}"></span>&rsquo;s code also appears in the other</div>
+        </div>
+        <div class="stat">
+            <div class="stat-value" th:text="${#numbers.formatDecimal(m.secondShare() * 100, 1, 0)} + '%'"></div>
+            <div class="stat-label">of <span th:text="${c.second().student.fullName}"></span>&rsquo;s code also appears in the other</div>
+        </div>
+        <div class="stat">
+            <div class="stat-value" th:text="${#lists.size(c.detail().blocks())}"></div>
+            <div class="stat-label">shared regions</div>
+        </div>
+    </div>
+
+    <div class="card" th:unless="${#lists.isEmpty(c.detail().blocks())}">
+        <h2>Shared regions</h2>
+        <table class="data">
+            <thead><tr><th>Region</th><th th:text="${c.first().student.fullName}"></th><th th:text="${c.second().student.fullName}"></th><th>Size</th></tr></thead>
+            <tbody>
+            <tr th:each="b : ${c.detail().blocks()}">
+                <td><span class="swatch" th:classappend="'block-' + ${(b.number() - 1) % 8 + 1}"></span><span th:text="${b.number()}"></span></td>
+                <td th:text="'lines ' + ${b.firstStart()} + '-' + ${b.firstEnd()}"></td>
+                <td th:text="'lines ' + ${b.secondStart()} + '-' + ${b.secondEnd()}"></td>
+                <td th:text="${b.tokens()} + ' tokens'"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="grid grid-2">
+        <div class="card" th:each="side : ${ {'first', 'second'} }"
+             th:with="submission=${side == 'first'} ? ${c.first()} : ${c.second()}, lines=${side == 'first'} ? ${c.firstLines()} : ${c.secondLines()}">
+            <div class="card-header">
+                <div>
+                    <h2 th:text="${submission.student.fullName}"></h2>
+                    <span class="small muted mono" th:text="${submission.student.username}"></span>
+                    <span class="small muted" th:text="' · submitted ' + ${@dates.brief(submission.submittedAt)}"></span>
+                </div>
+                <a class="btn btn-small" th:href="@{/submissions/{id}(id=${submission.id})}">Result</a>
+            </div>
+            <div class="code-view">
+                <div class="code-line" th:each="line : ${lines}" th:classappend="${line.block() > 0} ? 'block-' + ${(line.block() - 1) % 8 + 1}">
+                    <span class="num" th:text="${line.number()}"></span><span class="txt" th:text="${line.text()}"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

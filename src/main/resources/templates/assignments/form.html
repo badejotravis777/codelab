@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${assignment == null} ? 'New assignment' : 'Edit assignment')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<main class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a th:href="@{/}">Dashboard</a><span aria-hidden="true">/</span>
+        <a th:href="@{/courses/{id}(id=${course.id})}" th:text="${course.code}"></a><span aria-hidden="true">/</span>
+        <th:block th:if="${assignment != null}">
+            <a th:href="@{/assignments/{id}(id=${assignment.id})}" th:text="${assignment.title}"></a><span aria-hidden="true">/</span>Edit
+        </th:block>
+        <th:block th:if="${assignment == null}">New assignment</th:block>
+    </nav>
+
+    <h1 th:text="${assignment == null} ? 'New assignment' : 'Edit assignment'">Assignment</h1>
+
+    <form th:action="${assignment == null} ? @{/courses/{id}/assignments(id=${course.id})} : @{/assignments/{id}(id=${assignment.id})}"
+          th:object="${form}" method="post" novalidate>
+        <th:block th:replace="~{fragments/layout :: formErrors}"></th:block>
+        <div class="alert alert-error" role="alert" th:if="${#fields.hasErrors('*')}">Please fix the highlighted fields below.</div>
+
+        <div class="card form-grid">
+            <h2>Details</h2>
+            <div class="field" th:classappend="${#fields.hasErrors('title')} ? 'has-error'">
+                <label for="title">Title</label>
+                <input type="text" th:field="*{title}" placeholder="e.g. Grade calculator">
+                <span class="field-error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></span>
+            </div>
+            <div class="field">
+                <label for="instructions">Instructions</label>
+                <textarea th:field="*{instructions}" rows="8"
+                          placeholder="Explain the task, the input format and the output format. Line breaks are kept."></textarea>
+            </div>
+            <div class="form-row">
+                <div class="field" th:classappend="${#fields.hasErrors('dueAt')} ? 'has-error'">
+                    <label for="dueAt">Deadline</label>
+                    <input type="datetime-local" th:field="*{dueAt}">
+                    <span class="help" th:text="'Time zone: ' + ${@dates.zone()}"></span>
+                    <span class="field-error" th:if="${#fields.hasErrors('dueAt')}" th:errors="*{dueAt}"></span>
+                </div>
+                <div class="field" th:classappend="${#fields.hasErrors('timeLimitSeconds')} ? 'has-error'">
+                    <label for="timeLimitSeconds">Time limit per test (seconds)</label>
+                    <input type="number" step="0.5" min="0.5" max="10" th:field="*{timeLimitSeconds}">
+                    <span class="field-error" th:if="${#fields.hasErrors('timeLimitSeconds')}" th:errors="*{timeLimitSeconds}"></span>
+                </div>
+                <div class="field">
+                    <label for="comparisonMode">How to compare output</label>
+                    <select th:field="*{comparisonMode}">
+                        <option th:each="mode : ${comparisonModes}" th:value="${mode}" th:text="${mode.label()}"></option>
+                    </select>
+                </div>
+            </div>
+            <label class="checkbox"><input type="checkbox" th:field="*{allowLate}"> Accept late submissions (they are marked late)</label>
+        </div>
+
+        <div class="card form-grid">
+            <div>
+                <h2>Starter code</h2>
+                <p class="muted small">Students start from this. The copy detector ignores it, so shared starter code never counts as copying.</p>
+            </div>
+            <div class="editor" data-editor>
+                <div class="gutter" aria-hidden="true"></div>
+                <textarea th:field="*{starterCode}" spellcheck="false" wrap="off" aria-label="Starter code"></textarea>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <div>
+                    <h2>Tests</h2>
+                    <p class="muted small">Each test gives the program some input and checks what it prints.
+                        <strong>Sample</strong> tests are shown to students; <strong>hidden</strong> tests only run when they submit.</p>
+                </div>
+            </div>
+            <div class="field-error" th:if="${#fields.hasErrors('tests')}" th:errors="*{tests}"></div>
+            <div data-test-list>
+                <th:block th:each="test, i : *{tests}">
+                    <div th:replace="~{assignments/test-row :: row(${i.index}, ${test})}"></div>
+                </th:block>
+            </div>
+            <template id="test-row-template">
+                <div th:replace="~{assignments/test-row :: row(999, null)}"></div>
+            </template>
+            <div class="actions mt">
+                <button class="btn" type="submit" name="addTest" value="1" data-add-test>+ Add a test</button>
+            </div>
+        </div>
+
+        <div class="actions">
+            <button class="btn btn-primary" type="submit">Save assignment</button>
+            <a class="btn" th:href="${assignment == null} ? @{/courses/{id}(id=${course.id})} : @{/assignments/{id}(id=${assignment.id})}">Cancel</a>
+        </div>
+    </form>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
