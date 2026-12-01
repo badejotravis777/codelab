@@ -2,7 +2,7 @@
 target/
 
 # Local database files (they contain real student data: never commit them)
-data/
+/data/
 *.mv.db
 *.trace.db
 

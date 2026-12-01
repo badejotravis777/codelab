@@ -1,0 +1,328 @@
+{
+  "generatedBy": "CodeLab WebDemoExport (real grader and copy detector)",
+  "course": {
+    "code": "CSC 201",
+    "title": "Computer Programming I",
+    "session": "2026/2027",
+    "lecturer": "Dr. Ngozi Okafor"
+  },
+  "assignments": [
+    {
+      "id": "sum-of-two-numbers",
+      "title": "Sum of two numbers",
+      "instructions": "Read two whole numbers from the input and print their sum.\n\nInput: two integers separated by a space, for example: 2 3\nOutput: one line containing the sum, for example: 5",
+      "starterCode": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        // Read two numbers and print their sum\n    }\n}\n",
+      "timeLimitMs": 2000,
+      "comparisonMode": "IGNORE_TRAILING_SPACES",
+      "maxScore": 10,
+      "tests": [
+        {
+          "name": "Small numbers",
+          "input": "2 3\n",
+          "expected": "5\n",
+          "points": 2,
+          "hidden": false
+        },
+        {
+          "name": "Zero",
+          "input": "0 0\n",
+          "expected": "0\n",
+          "points": 2,
+          "hidden": false
+        },
+        {
+          "name": "Negative numbers",
+          "input": "-7 4\n",
+          "expected": "-3\n",
+          "points": 3,
+          "hidden": true
+        },
+        {
+          "name": "Large numbers",
+          "input": "1000000 2500000\n",
+          "expected": "3500000\n",
+          "points": 3,
+          "hidden": true
+        }
+      ]
+    },
+    {
+      "id": "grade-calculator",
+      "title": "Grade calculator",
+      "instructions": "Read a score from 0 to 100 and print the letter grade on the 5-point scale:\n\n  70 - 100  A\n  60 - 69   B\n  50 - 59   C\n  45 - 49   D\n  40 - 44   E\n  0  - 39   F\n\nPrint it exactly like this:  Grade: B\nBe careful with the boundaries: a score of exactly 70 is an A.",
+      "starterCode": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        int score = in.nextInt();\n        // Work out the grade and print it, e.g. \"Grade: A\"\n    }\n}\n",
+      "timeLimitMs": 2000,
+      "comparisonMode": "IGNORE_TRAILING_SPACES",
+      "maxScore": 10,
+      "tests": [
+        {
+          "name": "A score of 75",
+          "input": "75\n",
+          "expected": "Grade: A\n",
+          "points": 1,
+          "hidden": false
+        },
+        {
+          "name": "A score of 39",
+          "input": "39\n",
+          "expected": "Grade: F\n",
+          "points": 1,
+          "hidden": false
+        },
+        {
+          "name": "Exactly 70",
+          "input": "70\n",
+          "expected": "Grade: A\n",
+          "points": 2,
+          "hidden": true
+        },
+        {
+          "name": "Exactly 69",
+          "input": "69\n",
+          "expected": "Grade: B\n",
+          "points": 1,
+          "hidden": true
+        },
+        {
+          "name": "Exactly 50",
+          "input": "50\n",
+          "expected": "Grade: C\n",
+          "points": 1,
+          "hidden": true
+        },
+        {
+          "name": "Exactly 45",
+          "input": "45\n",
+          "expected": "Grade: D\n",
+          "points": 1,
+          "hidden": true
+        },
+        {
+          "name": "Exactly 40",
+          "input": "40\n",
+          "expected": "Grade: E\n",
+          "points": 1,
+          "hidden": true
+        },
+        {
+          "name": "Zero",
+          "input": "0\n",
+          "expected": "Grade: F\n",
+          "points": 1,
+          "hidden": true
+        },
+        {
+          "name": "Perfect score",
+          "input": "100\n",
+          "expected": "Grade: A\n",
+          "points": 1,
+          "hidden": true
+        }
+      ]
+    },
+    {
+      "id": "multiplication-table",
+      "title": "Multiplication table",
+      "instructions": "Read a number n and print its multiplication table from 1 to 12, one line each, like: 3 x 4 = 12",
+      "starterCode": "",
+      "timeLimitMs": 2000,
+      "comparisonMode": "IGNORE_TRAILING_SPACES",
+      "maxScore": 5,
+      "tests": [
+        {
+          "name": "Table of 2",
+          "input": "2\n",
+          "expected": "2 x 1 = 2\n2 x 2 = 4\n2 x 3 = 6\n2 x 4 = 8\n2 x 5 = 10\n2 x 6 = 12\n2 x 7 = 14\n2 x 8 = 16\n2 x 9 = 18\n2 x 10 = 20\n2 x 11 = 22\n2 x 12 = 24\n",
+          "points": 5,
+          "hidden": false
+        }
+      ]
+    }
+  ],
+  "showcase": {
+    "assignmentId": "grade-calculator",
+    "students": [
+      {
+        "matric": "DEMO/24/CSC/001",
+        "name": "Adaeze Nwosu",
+        "submitted": true,
+        "status": "COMPLETED",
+        "score": 10,
+        "maxScore": 10,
+        "testsPassed": 9,
+        "testsTotal": 9,
+        "percent": 100,
+        "message": ""
+      },
+      {
+        "matric": "DEMO/24/CSC/002",
+        "name": "Bolaji Adeyemi",
+        "submitted": true,
+        "status": "COMPLETED",
+        "score": 10,
+        "maxScore": 10,
+        "testsPassed": 9,
+        "testsTotal": 9,
+        "percent": 100,
+        "message": ""
+      },
+      {
+        "matric": "DEMO/24/CSC/003",
+        "name": "Chidi Okeke",
+        "submitted": true,
+        "status": "COMPLETED",
+        "score": 10,
+        "maxScore": 10,
+        "testsPassed": 9,
+        "testsTotal": 9,
+        "percent": 100,
+        "message": ""
+      },
+      {
+        "matric": "DEMO/24/CSC/004",
+        "name": "Damilola Bakare",
+        "submitted": true,
+        "status": "COMPLETED",
+        "score": 10,
+        "maxScore": 10,
+        "testsPassed": 9,
+        "testsTotal": 9,
+        "percent": 100,
+        "message": ""
+      },
+      {
+        "matric": "DEMO/24/CSC/005",
+        "name": "Emeka Eze",
+        "submitted": true,
+        "status": "COMPLETED",
+        "score": 5,
+        "maxScore": 10,
+        "testsPassed": 5,
+        "testsTotal": 9,
+        "percent": 50,
+        "message": ""
+      },
+      {
+        "matric": "DEMO/24/CSC/006",
+        "name": "Funke Ogunleye",
+        "submitted": true,
+        "status": "COMPILE_ERROR",
+        "score": 0,
+        "maxScore": 10,
+        "testsPassed": 0,
+        "testsTotal": 9,
+        "percent": 0,
+        "message": "Line 6: error: ';' expected"
+      },
+      {
+        "matric": "DEMO/24/CSC/007",
+        "name": "Gbenga Afolabi",
+        "submitted": true,
+        "status": "COMPLETED",
+        "score": 10,
+        "maxScore": 10,
+        "testsPassed": 9,
+        "testsTotal": 9,
+        "percent": 100,
+        "message": ""
+      },
+      {
+        "matric": "DEMO/24/CSC/008",
+        "name": "Halima Bello",
+        "submitted": true,
+        "status": "REJECTED",
+        "score": 0,
+        "maxScore": 10,
+        "testsPassed": 0,
+        "testsTotal": 9,
+        "percent": 0,
+        "message": "Line 1: 'File' is not allowed (programs here cannot read or write files)."
+      },
+      {
+        "matric": "DEMO/24/CSC/009",
+        "name": "Ifeoma Obi",
+        "submitted": true,
+        "status": "COMPLETED",
+        "score": 10,
+        "maxScore": 10,
+        "testsPassed": 9,
+        "testsTotal": 9,
+        "percent": 100,
+        "message": ""
+      },
+      {
+        "matric": "DEMO/24/CSC/010",
+        "name": "Jide Ojo",
+        "submitted": false
+      },
+      {
+        "matric": "DEMO/24/CSC/011",
+        "name": "Kemi Lawal",
+        "submitted": false
+      },
+      {
+        "matric": "DEMO/24/CSC/012",
+        "name": "Tobi Oladipo",
+        "submitted": false
+      }
+    ],
+    "similarity": {
+      "compared": 9,
+      "pairs": [
+        {
+          "first": "DEMO/24/CSC/001",
+          "second": "DEMO/24/CSC/002",
+          "percent": 100,
+          "firstPercent": 100,
+          "secondPercent": 100,
+          "level": "HIGH",
+          "blocks": [
+            {
+              "number": 1,
+              "firstStart": 5,
+              "firstEnd": 23,
+              "secondStart": 7,
+              "secondEnd": 18,
+              "tokens": 98
+            }
+          ]
+        },
+        {
+          "first": "DEMO/24/CSC/003",
+          "second": "DEMO/24/CSC/009",
+          "percent": 81,
+          "firstPercent": 77,
+          "secondPercent": 81,
+          "level": "HIGH",
+          "blocks": [
+            {
+              "number": 1,
+              "firstStart": 1,
+              "firstEnd": 15,
+              "secondStart": 1,
+              "secondEnd": 15,
+              "tokens": 102
+            }
+          ]
+        }
+      ],
+      "identical": [
+        [
+          "DEMO/24/CSC/001",
+          "DEMO/24/CSC/002"
+        ]
+      ]
+    },
+    "sources": {
+      "DEMO/24/CSC/001": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner input = new Scanner(System.in);\n        int score = input.nextInt();\n        String grade;\n        if (score >= 70) {\n            grade = \"A\";\n        } else if (score >= 60) {\n            grade = \"B\";\n        } else if (score >= 50) {\n            grade = \"C\";\n        } else if (score >= 45) {\n            grade = \"D\";\n        } else if (score >= 40) {\n            grade = \"E\";\n        } else {\n            grade = \"F\";\n        }\n        System.out.println(\"Grade: \" + grade);\n    }\n}\n",
+      "DEMO/24/CSC/002": "import java.util.Scanner;\n// Grade calculator - my own work\npublic class Main\n{\n    public static void main(String[] args)\n    {\n        Scanner sc = new Scanner(System.in);\n        int mark = sc.nextInt();   // read the mark\n        String g;\n        if (mark >= 70) { g = \"A\"; }\n        else if (mark >= 60) { g = \"B\"; }\n        else if (mark >= 50) { g = \"C\"; }\n        else if (mark >= 45) { g = \"D\"; }\n        else if (mark >= 40) { g = \"E\"; }\n        else { g = \"F\"; }\n        System.out.println(\"Grade: \" + g);\n    }\n}\n",
+      "DEMO/24/CSC/003": "import java.util.Scanner;\n\nclass Main {\n    static String gradeFor(int s) {\n        String[] letters = {\"A\", \"B\", \"C\", \"D\", \"E\"};\n        int[] cutoffs = {70, 60, 50, 45, 40};\n        for (int i = 0; i < cutoffs.length; i++) {\n            if (s >= cutoffs[i]) {\n                return letters[i];\n            }\n        }\n        return \"F\";\n    }\n\n    public static void main(String[] args) {\n        int s = new Scanner(System.in).nextInt();\n        System.out.println(\"Grade: \" + gradeFor(s));\n    }\n}\n",
+      "DEMO/24/CSC/004": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        int n = new Scanner(System.in).nextInt();\n        char letter = n >= 70 ? 'A' : n >= 60 ? 'B' : n >= 50 ? 'C' : n >= 45 ? 'D' : n >= 40 ? 'E' : 'F';\n        System.out.printf(\"Grade: %c%n\", letter);\n    }\n}\n",
+      "DEMO/24/CSC/005": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner scanner = new Scanner(System.in);\n        int score = scanner.nextInt();\n        if (score > 70) {\n            System.out.println(\"Grade: A\");\n        } else if (score > 60) {\n            System.out.println(\"Grade: B\");\n        } else if (score > 50) {\n            System.out.println(\"Grade: C\");\n        } else if (score > 45) {\n            System.out.println(\"Grade: D\");\n        } else if (score > 40) {\n            System.out.println(\"Grade: E\");\n        } else {\n            System.out.println(\"Grade: F\");\n        }\n    }\n}\n",
+      "DEMO/24/CSC/006": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        int score = in.nextInt()\n        System.out.println(\"Grade: \" + (score >= 70 ? \"A\" : \"F\"));\n    }\n}\n",
+      "DEMO/24/CSC/007": "import java.io.BufferedReader;\nimport java.io.IOException;\nimport java.io.InputStreamReader;\n\npublic class Main {\n    private static String letter(int score) {\n        if (score < 40) return \"F\";\n        if (score < 45) return \"E\";\n        if (score < 50) return \"D\";\n        if (score < 60) return \"C\";\n        if (score < 70) return \"B\";\n        return \"A\";\n    }\n\n    public static void main(String[] args) throws IOException {\n        BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));\n        int score = Integer.parseInt(reader.readLine().trim());\n        System.out.println(\"Grade: \" + letter(score));\n    }\n}\n",
+      "DEMO/24/CSC/008": "import java.io.File;\nimport java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        Scanner answers = new Scanner(new File(\"/tmp/answers.txt\"));\n        System.out.println(answers.nextLine());\n    }\n}\n",
+      "DEMO/24/CSC/009": "import java.util.Scanner;\n\nclass Main {\n    static String gradeFor(int value) {\n        String[] grades = {\"A\", \"B\", \"C\", \"D\", \"E\"};\n        int[] limits = {70, 60, 50, 45, 40};\n        for (int k = 0; k < limits.length; k++) {\n            if (value >= limits[k]) {\n                return grades[k];\n            }\n        }\n        return \"F\";\n    }\n\n    public static void main(String[] args) {\n        Scanner keyboard = new Scanner(System.in);\n        int value = keyboard.nextInt();\n        String result = gradeFor(value);\n        System.out.println(\"Grade: \" + result);\n    }\n}\n"
+    }
+  }
+}
