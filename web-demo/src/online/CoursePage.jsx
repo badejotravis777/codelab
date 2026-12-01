@@ -6,6 +6,9 @@ import { formatDate, relative } from '../lib/format.js';
 import { go } from '../lib/router.js';
 import { ErrorBox, Field, Loading, NotFound, useMe } from './ui.jsx';
 import demo from '../data/demo.json';
+import { EXTRA_EXAMPLES } from '../data/examples.js';
+
+const EXAMPLES = [...demo.assignments, ...EXTRA_EXAMPLES];
 
 function deadlineText(assignment) {
   if (!assignment.deadline) return 'No deadline';
@@ -71,7 +74,7 @@ function AddExample({ courseId }) {
       <summary>Add a ready-made example assignment</summary>
       <p className="small muted" style={{ marginTop: 8 }}>A complete assignment with tests, saved as a draft so you can change it first.</p>
       <div className="actions">
-        {demo.assignments.map((example) => (
+        {EXAMPLES.map((example) => (
           <button key={example.id} type="button" className="btn btn-small" disabled={busy} onClick={() => add(example)}>{example.title}</button>
         ))}
       </div>
