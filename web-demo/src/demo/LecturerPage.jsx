@@ -1,4 +1,6 @@
-const BANDS = [[70, '70-100%'], [60, '60-69%'], [50, '50-59%'], [40, '40-49%'], [0, '0-39%']];
+import { demoHref } from '../lib/router.js';
+import ScoreBars from '../components/ScoreBars.jsx';
+
 const STATUS_LABELS = { COMPILE_ERROR: 'Did not compile', REJECTED: 'Not accepted', SYSTEM_ERROR: 'Grading failed' };
 
 export default function LecturerPage({ demo }) {
@@ -7,11 +9,6 @@ export default function LecturerPage({ demo }) {
   const students = showcase.students;
   const submitted = students.filter((s) => s.submitted);
   const average = submitted.length ? Math.round(submitted.reduce((sum, s) => sum + s.percent, 0) / submitted.length) : 0;
-  const bands = BANDS.map(([floor, label], i) => {
-    const ceiling = i === 0 ? 101 : BANDS[i - 1][0];
-    const count = submitted.filter((s) => s.percent >= floor && s.percent < ceiling).length;
-    return { label, count, percent: submitted.length ? Math.round((100 * count) / submitted.length) : 0 };
-  });
   const nameOf = (matric) => students.find((s) => s.matric === matric)?.name ?? matric;
   const { similarity } = showcase;
 
@@ -38,15 +35,7 @@ export default function LecturerPage({ demo }) {
 
       <section className="card">
         <h2>Score distribution</h2>
-        <div className="bars">
-          {bands.map((band) => (
-            <div className="bar-row" key={band.label}>
-              <span>{band.label}</span>
-              <span className="bar-track"><span className="bar-fill" style={{ width: `${band.percent}%` }} /></span>
-              <span className="small muted">{band.count} student{band.count === 1 ? '' : 's'}</span>
-            </div>
-          ))}
-        </div>
+        <ScoreBars percents={submitted.map((s) => s.percent)} />
       </section>
 
       <section className="card">
@@ -102,7 +91,7 @@ export default function LecturerPage({ demo }) {
                     </div>
                   </td>
                   <td><span className={`badge ${pair.level === 'HIGH' ? 'badge-bad' : 'badge-warn'}`}>{pair.level === 'HIGH' ? 'High' : 'Medium'}</span></td>
-                  <td className="right"><a className="btn btn-small" href={`#/compare/${i}`}>Compare</a></td>
+                  <td className="right"><a className="btn btn-small" href={demoHref(`/compare/${i}`)}>Compare</a></td>
                 </tr>
               ))}
             </tbody>

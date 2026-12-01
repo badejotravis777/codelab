@@ -10,7 +10,12 @@ function Output({ label, text }) {
   );
 }
 
-export function TestResult({ index, test, result }) {
+/**
+ * One test's outcome. A hidden test only shows its verdict, because its input, expected output and
+ * hints would give the test away; `reveal` shows everything (for the lecturer).
+ */
+export function TestResult({ index, test, result, reveal = false }) {
+  const secret = test.hidden && !reveal;
   if (!result) {
     return (
       <div className="result">
@@ -34,9 +39,9 @@ export function TestResult({ index, test, result }) {
         </span>
       </div>
       {/* Hints for hidden tests would reveal the expected answer, so they only get the general explanation. */}
-      {!passed && !test.hidden && result.hint && <p className="result-hint">{result.hint}</p>}
-      {!passed && (test.hidden || result.verdict !== 'WRONG_ANSWER') && <p className="result-hint muted small">{verdict.explanation}</p>}
-      {!test.hidden && (
+      {!passed && !secret && result.hint && <p className="result-hint">{result.hint}</p>}
+      {!passed && (secret || result.verdict !== 'WRONG_ANSWER') && <p className="result-hint muted small">{verdict.explanation}</p>}
+      {!secret && (
         <details open={!passed}>
           <summary>Input and output</summary>
           <div className="io-grid" style={{ marginTop: 10 }}>

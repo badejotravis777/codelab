@@ -1,70 +1,142 @@
-# CodeLab web demo
+# CodeLab on the web
 
-A no-install version of CodeLab that anyone can open in a browser, on a phone or a laptop, and that
-can be hosted **for free** on Vercel, Netlify or GitHub Pages. Use it to let classmates and
-lecturers try CodeLab before a school sets up the full app.
+The CodeLab website, hosted **for free** on Vercel. It is two things in one:
 
-- **Student side, fully working:** pick an assignment, write Java, press Run, get CodeLab's feedback
-  ("Line 3: expected ... but your program printed ...", compile errors, crashes, loops that never end).
-- **Lecturer side, as a showcase:** the gradebook, score chart, copy check and side-by-side
-  comparison of an invented example class.
+1. **The online app** (once connected to a free Supabase project): accounts, courses with join
+   codes, assignments with deadlines and hidden tests, automatic grading, a gradebook with CSV
+   export, a copy check, password resets and an administrator page.
+   **To set it up, follow [SETUP.md](SETUP.md)** (about 15 minutes, no card needed).
+2. **The demo** (always available, at `#/demo` once the app is online): an invented class to try
+   without an account. Students can write and run code; the lecturer side is a showcase.
 
-## How it runs Java without a server
+> **A note for Java learners.** CodeLab's main project, in the folder above this one, is written in
+> Java, and that is where the learning guide is. This website is written in JavaScript (React), because
+> Vercel cannot run a Java server. Its grading feedback and copy check are line-by-line ports of the
+> Java classes (`OutputComparator`, `JavaTokenizer`, `SimilarityDetector`), and tests check that they
+> give the same answers. Reading a Java class next to its JavaScript port is a good way to see what
+> the two languages have in common.
 
-The code is sent to free public "online compiler" services: **Compiler Explorer** (godbolt.org)
-first, **Wandbox** (wandbox.org) as a backup. To keep that to **one request per submission**, the
-student's code is sent together with a small Java test harness (`src/lib/harness.js`) that:
+## How the online app works
 
-- runs the student's program once per test, loading its classes fresh each time (so `static`
-  variables start clean), with each test's own `System.in` and `System.out`;
-- reports every test separately: correct output, wrong output, crash, `System.exit`, too much
-  output, or still running after the time limit;
-- works whether or not the service allows extra threads (Compiler Explorer does not).
+```
+ Browser (React)  ───── publishable key (public) ─────►  Supabase: logins + Postgres database
+   │   │                                                     ▲   the rules (Row Level Security)
+   │   │ practice runs: sample tests only                    │   live inside the database
+   │   ▼                                                     │
+   │  Compiler Explorer (Wandbox as backup)                  │ secret key
+   │                                                         │
+   │ "Submit": the code + the person's login token           │
+   ▼                                                         │
+ Vercel function api/submit.js ──────────────────────────────┘
+   checks who it is, the enrolment and the deadline, reads ALL tests (hidden ones too),
+   grades the code on Compiler Explorer, and saves the score and results
+```
 
-The student's code is adjusted without moving any line: `public` is dropped from top-level classes
-(the services use a fixed file name), `main` becomes `codelabMain` and `System.exit` becomes
-`CodeLabTestHarness.exit`. Nothing inside strings or comments is changed.
+- **Practice runs** ("Run sample tests") go straight from the browser to the code runner, using only
+  the sample tests the student can already see. Nothing is saved.
+- **Submissions** go through the server function, the only place that can read hidden tests and
+  write scores. It saves each test's result; for hidden tests only the verdict (passed, wrong answer,
+  crash...), never the input or expected output.
+- **The copy check** runs in the lecturer's browser: it downloads the latest submission of each
+  student and compares every pair (`src/lib/similarity.js`).
 
-The feedback text is a line-by-line port of CodeLab's Java `OutputComparator` and crash explainer
-(`src/lib/compare.js`), so the demo and the app say exactly the same things.
+### What stops cheating
 
-**Limits of a demo:** hidden tests are part of the page (in the full app they stay secret on the
-server), there are no accounts, and code runs on third-party services, so nothing private should be
-pasted. For graded work a school runs the full CodeLab app (see `../docs/DEPLOYMENT.md`).
+The website talks to the database directly with a public key, so every rule is enforced by the
+database itself ([`supabase/schema.sql`](supabase/schema.sql)), not by the website:
 
-## The lecturer showcase data
+| A student cannot... | Because |
+| --- | --- |
+| see hidden tests | the rule on `test_cases` only returns hidden rows to the course's lecturer |
+| give themselves a score | nobody on the website may insert or change `submissions`; only the server function (secret key) can |
+| make themselves a lecturer or administrator | the `role` column cannot be updated from the website; only `set_role()`, which checks for an administrator |
+| see other students' work or courses they have not joined | the rules on `submissions`, `courses` and `profiles` |
+| flood the grader | one submission at a time, and 10 seconds between submissions |
 
-`src/data/demo.json` is produced by CodeLab's **real Java engine**: the `WebDemoExport` tool grades
-every example program with the real grader and checks the class with the real copy detector. After
-changing the demo class (`src/main/java/com/codelab/service/DemoContent.java`), regenerate it from
-the repository root:
+These rules are tested with real accounts against a real Supabase: `supabase/rls.test.js` (11
+checks) and `supabase/api.test.js` (8 checks, including real grading).
+
+### Honest limits
+
+- **The Java runs on free public services** (Compiler Explorer, Wandbox). Hidden test inputs are sent
+  to them as part of a run, they can be busy, and a whole department using them at once may hit their
+  fair-use limits. That is fine for coursework and a pilot.
+- **Not for exams.** The student's program runs in the same Java process as the test harness, so a
+  determined student could interfere with how results are reported (they would still need their
+  program to print the right answers). For high-stakes work, use the full Java app on a school server,
+  where every test runs in its own locked-down container (see `../docs/SECURITY.md`).
+- **Free plans:** Supabase pauses a free project after about a week without use (one click restores
+  it), and Vercel's free Hobby plan is for non-commercial use.
+
+## The demo
+
+The demo's lecturer data, `src/data/demo.json`, is produced by CodeLab's **real Java engine**: the
+`WebDemoExport` tool grades every example program with the real grader and checks the class with the
+real copy detector. After changing the demo class (`../src/main/java/com/codelab/service/DemoContent.java`),
+regenerate it from the repository root:
 
 ```bash
 ./mvnw -q compile && java -cp target/classes com.codelab.tools.WebDemoExport web-demo/src/data/demo.json
 ```
 
-## Run it on your computer
+### How Java runs without a server of our own
 
-Needs Node.js 20 or newer. From this `web-demo` folder:
+The code is sent to Compiler Explorer (godbolt.org), with Wandbox (wandbox.org) as the backup. To
+keep that to **one request per run**, the student's code is sent together with a small Java test
+harness (`src/lib/harness.js`) that runs the program once per test, with fresh classes, its own
+`System.in` and `System.out`, and a time limit; it reports each test separately (correct, wrong,
+crash, `System.exit`, too much output, too slow). The student's code is adjusted without moving any
+line: `public` is dropped from top-level classes, `main` becomes `codelabMain` and `System.exit`
+becomes `CodeLabTestHarness.exit`. Nothing inside strings or comments is changed.
+
+## Folder layout
+
+```
+web-demo/
+├── SETUP.md              how to put the online app online (Supabase + Vercel)
+├── vercel.json           function time limit and security headers
+├── api/                  server functions (Vercel runs each file): submit, regrade, reset-password
+├── server/               code shared by those functions, and dev-server.js to run them locally
+├── supabase/
+│   ├── schema.sql        tables, rules (Row Level Security) and database functions
+│   └── *.test.js         tests of the rules and the server functions against a real Supabase
+└── src/
+    ├── App.jsx           shows the online app, or the demo if Supabase is not configured
+    ├── online/           the online app's pages
+    ├── demo/             the demo's pages
+    ├── components/       code editor, test results, charts, side-by-side code
+    ├── lib/              grading (harness, runner, compare), copy check, database helpers
+    └── data/demo.json    the demo class, exported by the Java engine
+```
+
+## Run it and test it on your computer
+
+Needs Node.js 20 or newer. From this folder:
 
 ```bash
 npm install
 ```
 
 ```bash
+npm test
+```
+
+```bash
 npm run dev
 ```
 
-Then open the address it prints (usually http://localhost:5173). `npm test` runs the JavaScript
-tests and `npm run build` makes the files to host, in `dist/`.
+`npm test` runs the unit tests (feedback, harness, copy check). `npm run dev` starts the site at the
+address it prints: the demo, or the online app if `.env.local` exists (see [SETUP.md](SETUP.md); the
+server functions then need `npm run dev:api` in a second terminal).
 
-## Put it online for free with Vercel
+To run the database tests, start a local Supabase with the [Supabase CLI](https://supabase.com/docs/guides/local-development)
+(`npx supabase start`, which needs Docker), apply `supabase/schema.sql` to it, and run
+`npm run test:db` with `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` and `SUPABASE_SECRET_KEY` set to
+the values `supabase start` prints. Never point these tests at a real school project: they create
+test accounts.
 
-1. Go to <https://vercel.com/new> and sign in with GitHub.
-2. **Import** the `codelab` repository.
-3. Next to **Root Directory**, click **Edit** and choose **`web-demo`**. Vercel then detects Vite by
-   itself (build command `npm run build`, output folder `dist`).
-4. Click **Deploy**. After about a minute you get a link like `https://codelab-demo.vercel.app`.
+## Hosting only the demo
 
-Every push to GitHub updates the site automatically. Netlify works the same way (base directory
-`web-demo`, publish directory `web-demo/dist`).
+Without the Supabase variables the site is just the demo, which any static host can serve: on
+Vercel, import the repository with **Root Directory** `web-demo`; on Netlify, base directory
+`web-demo` and publish directory `web-demo/dist`.

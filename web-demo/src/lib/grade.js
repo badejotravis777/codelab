@@ -30,12 +30,12 @@ function judge(test, result, assignment) {
 /**
  * Runs the tests (all of them, or only the sample ones) and resolves to
  * { status, message, results, score, maxScore, runner } with status
- * 'COMPLETED', 'COMPILE_ERROR' or 'SERVICE_ERROR'.
+ * 'COMPLETED', 'COMPILE_ERROR' or 'SERVICE_ERROR'. `deadline` is passed on to runTests.
  */
-export async function grade(assignment, code, { samplesOnly }) {
+export async function grade(assignment, code, { samplesOnly = false, deadline } = {}) {
   const tests = samplesOnly ? assignment.tests.filter((t) => !t.hidden) : assignment.tests;
   const maxScore = tests.reduce((sum, t) => sum + t.points, 0);
-  const run = await runTests(code, tests.map((t) => t.input), assignment.timeLimitMs);
+  const run = await runTests(code, tests.map((t) => t.input), assignment.timeLimitMs, { deadline });
   if (run.kind === 'compile') {
     return { status: 'COMPILE_ERROR', message: run.message, results: [], score: 0, maxScore };
   }

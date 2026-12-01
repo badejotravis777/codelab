@@ -1,5 +1,7 @@
 import { load } from '../lib/storage.js';
-import { REPO_URL } from '../components/Layout.jsx';
+import { REPO_URL } from '../lib/links.js';
+import { demoHref } from '../lib/router.js';
+import { isOnline } from '../lib/config.js';
 
 export default function Home({ demo }) {
   return (
@@ -10,8 +12,8 @@ export default function Home({ demo }) {
         <p>CodeLab compiles and tests your code the moment you press Run, and tells you exactly what went wrong,
           like <em>"Line 3: expected Grade: A but your program printed Grade: B"</em>. Nothing to install: try it right here.</p>
         <div className="actions">
-          <a className="btn btn-primary btn-big" href={`#/a/${demo.assignments[1].id}`}>Start coding</a>
-          <a className="btn btn-big" href="#/lecturer">See the lecturer's view</a>
+          <a className="btn btn-primary btn-big" href={demoHref(`/a/${demo.assignments[1].id}`)}>Start coding</a>
+          <a className="btn btn-big" href={demoHref('/lecturer')}>See the lecturer's view</a>
         </div>
       </section>
 
@@ -24,7 +26,7 @@ export default function Home({ demo }) {
           {demo.assignments.map((a) => {
             const best = load(`best:${a.id}`, null);
             return (
-              <a key={a.id} className="card assignment-card" href={`#/a/${a.id}`}>
+              <a key={a.id} className="card assignment-card" href={demoHref(`/a/${a.id}`)}>
                 <span className="title">{a.title}</span>
                 <span className="muted small">{a.instructions.split('\n')[0]}</span>
                 <span className="small">
@@ -54,7 +56,7 @@ export default function Home({ demo }) {
             <li>A gradebook with a score chart and CSV export for the school portal</li>
             <li>A copy check that sees through renamed variables and reformatting</li>
           </ul>
-          <a className="btn" href="#/lecturer">Open the lecturer view</a>
+          <a className="btn" href={demoHref('/lecturer')}>Open the lecturer view</a>
         </div>
         <div className="card">
           <h2>This is a demo</h2>
@@ -63,6 +65,7 @@ export default function Home({ demo }) {
           <p className="small">It is open source and built in Java with Spring Boot, with a step-by-step learning guide
             that explains every part of the code.</p>
           <div className="actions">
+            {isOnline && <a className="btn btn-primary" href="#/">Sign in to the real CodeLab</a>}
             <a className="btn" href={REPO_URL} target="_blank" rel="noreferrer">Source code</a>
             <a className="btn" href={`${REPO_URL}/blob/main/docs/LEARNING_JAVA.md`} target="_blank" rel="noreferrer">Learning guide</a>
           </div>

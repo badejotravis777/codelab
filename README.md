@@ -8,8 +8,9 @@ and reformatted code.
 
 ![A student working on an assignment](docs/images/student-assignment.png)
 
-> **Try it without installing anything:** the [web demo](web-demo/) runs in any browser and can be
-> hosted for free on Vercel. See [web-demo/README.md](web-demo/README.md).
+> **Use it online for free:** the [web version](web-demo/) runs on Vercel and Supabase (free plans,
+> no card) with real accounts, courses, hidden tests and saved grades, plus a demo that needs no
+> account. Setup takes about 15 minutes: see [web-demo/SETUP.md](web-demo/SETUP.md).
 
 ## Why CodeLab
 
@@ -165,13 +166,13 @@ src/main/resources/
 ./mvnw test
 ```
 
-There are 50 automated tests:
+There are 53 automated Java tests:
 - **Grading engine:** real student programs are compiled and run, including infinite loops,
   crashes, output floods and attempts to bypass the safety checks.
 - **Copy detector:** disguised copies, starter code, boilerplate and coincidences.
 - **Web application:** registration, grading, deadlines, CSRF, and who can see what.
 
-GitHub Actions runs them on every push.
+The web version has its own tests (`npm test` and `npm run test:db` in `web-demo/`).
 
 ## Documentation
 
@@ -183,7 +184,8 @@ GitHub Actions runs them on every push.
 | [Deployment](docs/DEPLOYMENT.md) | Installing on a school server with PostgreSQL |
 | [Free server on Oracle Cloud](docs/ORACLE_CLOUD.md) | Putting CodeLab online for free, step by step, with a one-command installer |
 | [Pilot plan](docs/PILOT_PLAN.md) | Proposing CodeLab to a department and running a first pilot |
-| [Web demo](web-demo/README.md) | The no-install browser demo, and how to host it for free |
+| [Web version](web-demo/README.md) | The free online app (Vercel + Supabase) and the no-install demo: how they work |
+| [Online setup](web-demo/SETUP.md) | Putting the online app on Vercel + Supabase, click by click |
 
 ## Built with
 

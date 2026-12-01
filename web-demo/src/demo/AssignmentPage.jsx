@@ -3,6 +3,7 @@ import CodeEditor from '../components/CodeEditor.jsx';
 import { TestResult } from '../components/Results.jsx';
 import { grade } from '../lib/grade.js';
 import { load, save } from '../lib/storage.js';
+import { demoHref } from '../lib/router.js';
 
 export default function AssignmentPage({ assignment }) {
   const [code, setCode] = useState(() => load(`code:${assignment.id}`, assignment.starterCode));
@@ -49,7 +50,7 @@ export default function AssignmentPage({ assignment }) {
 
   return (
     <>
-      <a className="back" href="#/">← All assignments</a>
+      <a className="back" href={demoHref('/')}>← All assignments</a>
       <div className="page-header">
         <div>
           <h1>{assignment.title}</h1>

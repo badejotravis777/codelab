@@ -1,2 +1,6 @@
 node_modules/
 dist/
+# Local settings with keys: never commit them
+.env.local
+.env*.local
+.vercel/

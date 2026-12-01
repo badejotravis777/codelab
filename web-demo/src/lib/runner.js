@@ -88,13 +88,15 @@ const RUNNERS = [
 
 /**
  * Compiles the code once and runs it against every input.
+ * `options.deadline` (a Date.now() time) makes it give up in time, for the grading function on the
+ * server, which must answer within the hosting plan's time limit.
  * Resolves to one of:
  *   { kind: 'compile', message }                       the code did not compile
  *   { kind: 'results', results: [...], runner }        results[i] is { status, timeMs, stdout, stderr } or null
  *                                                      if test i never reported (the program never finished)
  *   { kind: 'service', message }                       no code runner could be reached
  */
-export async function runTests(code, inputs, limitMillis) {
+export async function runTests(code, inputs, limitMillis, options = {}) {
   const mainClass = findMainClass(code);
   if (!mainClass) {
     return {
@@ -108,17 +110,23 @@ export async function runTests(code, inputs, limitMillis) {
   const studentLines = prepared.split('\n').length;
   // Compiler Explorer stops a program after about 20 seconds; wait a little longer than that, so
   // a program stuck in a loop gets its proper answer instead of looking like a network problem.
-  const timeoutMs = 40_000 + inputs.length * (limitMillis + 500);
+  const fullTimeoutMs = 40_000 + inputs.length * (limitMillis + 500);
+  const deadline = options.deadline ?? Infinity;
+  const timeout = () => {
+    const left = Math.min(fullTimeoutMs, deadline - Date.now());
+    if (left < 3000) throw new ServiceError('out of time');
+    return left;
+  };
 
   for (const runner of RUNNERS) {
     try {
-      const answer = await runner.run(source, stdin, timeoutMs);
+      const answer = await runner.run(source, stdin, timeout());
       if (answer.compileErrors !== undefined) {
         // Errors beyond the student's last line come from an unclosed { in their code running
         // into the harness. Compile their code alone to get messages about their own lines.
         const lines = [...answer.compileErrors.matchAll(/(?:prog\.java|<source>):(\d+):/g)].map((m) => Number(m[1]));
         if (lines.some((line) => line > studentLines)) {
-          const alone = await runner.run(prepared, '', timeoutMs).catch(() => null);
+          const alone = await Promise.resolve().then(() => runner.run(prepared, '', timeout())).catch(() => null);
           if (alone?.compileErrors) return { kind: 'compile', message: formatCompilerMessage(alone.compileErrors) };
         }
         return { kind: 'compile', message: formatCompilerMessage(answer.compileErrors) };
@@ -133,7 +141,8 @@ export async function runTests(code, inputs, limitMillis) {
       const hung = results.indexOf(null);
       if (answer.killed && hung > 0 && hung < inputs.length - 1) {
         const rest = inputs.slice(hung + 1);
-        const again = await runner.run(source, harnessInput(mainClass, limitMillis, rest), timeoutMs).catch(() => null);
+        const again = await Promise.resolve().then(() => runner.run(source, harnessInput(mainClass, limitMillis, rest), timeout()))
+          .catch(() => null);
         if (again?.output !== undefined) {
           parseHarnessOutput(again.output, rest.length).results.forEach((result, i) => {
             results[hung + 1 + i] = result;
