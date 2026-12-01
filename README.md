@@ -8,6 +8,9 @@ and reformatted code.
 
 ![A student working on an assignment](docs/images/student-assignment.png)
 
+> **Try it without installing anything:** the [web demo](web-demo/) runs in any browser and can be
+> hosted for free on Vercel. See [web-demo/README.md](web-demo/README.md).
+
 ## Why CodeLab
 
 In many programming courses, students write code on paper and wait weeks for it to be marked.
@@ -180,6 +183,7 @@ GitHub Actions runs them on every push.
 | [Deployment](docs/DEPLOYMENT.md) | Installing on a school server with PostgreSQL |
 | [Free server on Oracle Cloud](docs/ORACLE_CLOUD.md) | Putting CodeLab online for free, step by step, with a one-command installer |
 | [Pilot plan](docs/PILOT_PLAN.md) | Proposing CodeLab to a department and running a first pilot |
+| [Web demo](web-demo/README.md) | The no-install browser demo, and how to host it for free |
 
 ## Built with
 
